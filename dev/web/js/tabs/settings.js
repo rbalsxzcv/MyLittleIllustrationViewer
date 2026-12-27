@@ -1,0 +1,204 @@
+// 설정 탭: 프롬프트 작성 방식, ComfyUI 연결(주소/모델 파일/샘플러/하이레스), LoRA(인물용 / 풍경용)
+import { h, toast, busy } from '../ui.js';
+import { api, tryApi } from '../api.js';
+import { state, reloadSettings, reloadStatus } from '../state.js';
+
+const LORA_MAX = 8; // 프로필 하나에 넣을 수 있는 LoRA 수 (서버와 같게)
+
+/** LoRA 프로필 편집기: LoRA 여러 줄(사용 · 파일 · 모델 세기 · CLIP 세기) + 트리거 태그 */
+function loraEditor(title, desc, profile, files) {
+  const rows = h('div', { class: 'lora-rows' });
+  const trigger = h('input', { value: profile.trigger, placeholder: '예: anime style, flat color (LoRA 설명에 있는 트리거 단어)' });
+  const fillSelect = (sel, current) => {
+    const list = files();
+    const opts = [h('option', { value: '' }, list.length ? '(LoRA 파일 선택)' : '(연결 확인 후 선택)'), ...list.map((v) => h('option', { value: v }, v))];
+    if (current && !list.includes(current)) opts.push(h('option', { value: current }, list.length ? `${current} (ComfyUI에 없음)` : current));
+    sel.replaceChildren(...opts);
+    sel.value = current || '';
+  };
+  const addBtn = h('button', { class: 'btn small', onclick: () => addRow() }, '+ LoRA 추가');
+  const sync = () => {
+    addBtn.disabled = rows.children.length >= LORA_MAX;
+    head.hidden = rows.children.length === 0;
+  };
+  const head = h('div', { class: 'lora-row lora-head muted small' }, h('span', {}, '사용'), h('span', {}, 'LoRA 파일 (models/loras)'), h('span', {}, '모델 세기'), h('span', {}, 'CLIP 세기'), h('span', {}));
+  function addRow(l = { name: '', model: 1, clip: 1, on: true }) {
+    if (rows.children.length >= LORA_MAX) return;
+    const on = h('input', { type: 'checkbox', checked: l.on !== false, title: '끄면 이 LoRA는 건너뛰어요' });
+    const name = h('select', {});
+    fillSelect(name, l.name);
+    const model = h('input', { type: 'number', min: -5, max: 5, step: 0.05, value: l.model });
+    const clip = h('input', { type: 'number', min: -5, max: 5, step: 0.05, value: l.clip });
+    const row = h('div', { class: 'lora-row' }, on, name, model, clip, h('button', { class: 'btn small', title: '빼기', onclick: () => (row.remove(), sync()) }, '✕'));
+    row._get = () => ({ name: name.value, model: Number(model.value), clip: Number(clip.value), on: on.checked });
+    row._refill = () => fillSelect(name, name.value);
+    rows.append(row);
+    sync();
+  }
+  (profile.loras || []).forEach(addRow);
+  sync();
+  const el = h(
+    'div',
+    { class: 'lora-profile' },
+    h('h3', {}, title),
+    h('p', { class: 'muted small' }, desc),
+    head,
+    rows,
+    addBtn,
+    h('label', { class: 'field', style: { marginTop: '10px' } }, '트리거 태그 (LoRA가 하나라도 켜져 있을 때 품질 태그 바로 뒤에 붙어요)', trigger),
+  );
+  return {
+    el,
+    get: () => ({ loras: [...rows.children].map((r) => r._get()).filter((l) => l.name), trigger: trigger.value }),
+    refill: () => [...rows.children].forEach((r) => r._refill()),
+  };
+}
+
+export function settingsTab(root, { onSaved } = {}) {
+  const s = structuredClone(state.settings);
+  const c = s.comfy;
+
+  const aiPrompt = h('input', { type: 'checkbox', checked: s.aiPrompt });
+
+  const url = h('input', { value: c.url, placeholder: 'http://127.0.0.1:8188' });
+  const ckpt = h('select', {}, h('option', { value: c.checkpoint }, c.checkpoint || '(연결 확인 후 선택)'));
+  ckpt.value = c.checkpoint;
+  const keep = (v, empty = '(연결 확인 후 선택)') => h('select', {}, h('option', { value: v }, v || empty));
+  const loader = h('select', {}, h('option', { value: 'checkpoint' }, '체크포인트 한 파일 (SDXL, SD1.5 등)'), h('option', { value: 'split' }, '확산 모델 + 텍스트 인코더 + VAE 따로 (Anima, Flux 등)'));
+  loader.value = c.loader;
+  const unet = keep(c.unet);
+  const weightDtype = keep(c.weightDtype);
+  const clip = keep(c.clip);
+  const clipType = keep(c.clipType);
+  const vae = keep(c.vae);
+  const ckptBox = h('div', {}, h('label', { class: 'field' }, '체크포인트 (models/checkpoints)', ckpt));
+  const splitBox = h(
+    'div',
+    {},
+    h('label', { class: 'field' }, '확산 모델 (models/diffusion_models)', unet),
+    h('label', { class: 'field' }, '확산 모델 정밀도 (weight_dtype, 보통 default)', weightDtype),
+    h('label', { class: 'field' }, '텍스트 인코더 (models/text_encoders)', clip),
+    h('label', { class: 'field' }, '텍스트 인코더 종류 (CLIPLoader type)', clipType),
+    h('label', { class: 'field' }, 'VAE (models/vae)', vae),
+    h('p', { class: 'muted small' }, 'Anima / Anima Turbo 예: 텍스트 인코더 qwen_3_06b_base, VAE qwen_image_vae, 종류 stable_diffusion (안 되면 ComfyUI 예제 워크플로의 CLIPLoader type 값을 그대로 골라요). Turbo는 CFG 1, 스텝 8~12 정도로 맞춰요.'),
+  );
+  const showLoader = () => {
+    ckptBox.hidden = loader.value !== 'checkpoint';
+    splitBox.hidden = loader.value !== 'split';
+  };
+  loader.addEventListener('change', showLoader);
+  showLoader();
+  const resolution = h('select', {}, h('option', { value: 'sdxl' }, 'SDXL 계열 (카드 832×1216)'), h('option', { value: 'sd15' }, 'SD 1.5 계열 (카드 512×768)'));
+  resolution.value = c.resolution;
+  const steps = h('input', { type: 'number', min: 1, max: 150, value: c.steps });
+  const cfg = h('input', { type: 'number', min: 1, max: 30, step: 0.5, value: c.cfg });
+  const sampler = h('select', {}, h('option', { value: c.sampler }, c.sampler));
+  const scheduler = h('select', {}, h('option', { value: c.scheduler }, c.scheduler));
+  const quality = h('input', { value: c.quality, placeholder: 'masterpiece, best quality, safe' });
+  const negative = h('textarea', { rows: 3 }, c.negative);
+  const hiScale = h('input', { type: 'number', min: 1, max: 2, step: 0.05, value: c.hires.scale });
+  const hiSteps = h('input', { type: 'number', min: 1, max: 50, value: c.hires.steps });
+  const hiDenoise = h('input', { type: 'number', min: 0.1, max: 0.9, step: 0.05, value: c.hires.denoise });
+  const checkResult = h('div', { class: 'check-result' });
+
+  // LoRA: 인물 칸을 채운 카드와 비운 카드는 따로 설정
+  let loraFiles = [];
+  const lp = c.loraProfiles;
+  const charLora = loraEditor('인물용', '인물 칸을 채운 카드에 적용돼요.', lp.person, () => loraFiles);
+  const sceneLora = loraEditor('풍경용', '인물 칸을 비운 카드에 적용돼요.', lp.scene, () => loraFiles);
+
+  const fill = (sel, list, current) => {
+    if (!list?.length) return;
+    sel.replaceChildren(...list.map((v) => h('option', { value: v }, v)));
+    sel.value = list.includes(current) ? current : list[0];
+  };
+
+  async function check() {
+    const r = await busy('ComfyUI 연결 확인 중…', () => tryApi(() => api.post('/api/comfy/check', { url: url.value })));
+    if (!r) return;
+    if (!r.ok) {
+      checkResult.replaceChildren(h('p', { class: 'error' }, `✕ ${r.error}`));
+      return;
+    }
+    fill(ckpt, r.checkpoints, ckpt.value);
+    fill(unet, r.unets, unet.value);
+    fill(weightDtype, r.weightDtypes, weightDtype.value);
+    fill(clip, r.clips, clip.value);
+    fill(clipType, r.clipTypes, clipType.value);
+    fill(vae, r.vaes, vae.value);
+    fill(sampler, r.samplers, sampler.value);
+    fill(scheduler, r.schedulers, scheduler.value);
+    loraFiles = r.loras || [];
+    charLora.refill();
+    sceneLora.refill();
+    const lines = [
+      h('p', { class: 'ok-text' }, `✓ 연결됨 ${r.version ? `(ComfyUI ${r.version})` : ''}`),
+      h('p', { class: 'muted small' }, `장치: ${r.devices.join(', ') || '-'} · 체크포인트 ${r.checkpoints.length}개 · 확산 모델 ${r.unets.length}개 · 텍스트 인코더 ${r.clips.length}개 · VAE ${r.vaes.length}개 · LoRA ${(r.loras || []).length}개`),
+    ];
+    if (loader.value === 'checkpoint' && r.checkpoints.length === 0) {
+      lines.push(h('p', { class: 'error' }, r.unets.length ? '체크포인트는 없지만 확산 모델이 있어요. 위의 "모델 불러오기 방식"을 "따로"로 바꿔 보세요.' : 'ComfyUI/models/checkpoints 폴더에 체크포인트(.safetensors)를 넣어 주세요'));
+    }
+    if (loader.value === 'split') {
+      const miss = [['diffusion_models', r.unets], ['text_encoders', r.clips], ['vae', r.vaes]].filter(([, l]) => !l.length).map(([d]) => d);
+      if (miss.length) lines.push(h('p', { class: 'error' }, `ComfyUI/models/ 아래 ${miss.join(', ')} 폴더에 파일을 넣어 주세요`));
+    }
+    checkResult.replaceChildren(...lines);
+  }
+
+  async function save() {
+    const data = {
+      aiPrompt: aiPrompt.checked,
+      comfy: { url: url.value, loader: loader.value, checkpoint: ckpt.value, unet: unet.value, weightDtype: weightDtype.value, clip: clip.value, clipType: clipType.value, vae: vae.value, resolution: resolution.value, steps: Number(steps.value), cfg: Number(cfg.value), sampler: sampler.value, scheduler: scheduler.value, quality: quality.value, negative: negative.value, hires: { scale: Number(hiScale.value), steps: Number(hiSteps.value), denoise: Number(hiDenoise.value) }, loraProfiles: { person: charLora.get(), scene: sceneLora.get() } },
+    };
+    const r = await tryApi(() => api.put('/api/settings', data));
+    if (!r) return;
+    await reloadSettings();
+    await reloadStatus();
+    onSaved?.();
+    toast('설정을 저장했어요', 'success');
+  }
+
+  root.replaceChildren(
+    h(
+      'div',
+      { class: 'two-col even' },
+      h(
+        'section',
+        { class: 'card' },
+        h('h2', {}, '프롬프트 작성'),
+        h('label', { class: 'inline' }, aiPrompt, ' LLM이 콘티를 영어 프롬프트로 바꿔요 (끄면 입력한 글 + 기본 태그를 그대로 써요)'),
+        h('p', { class: 'muted small' }, 'LLM은 Vertex AI 키(dev/.env)로 동작해요. 키는 이 화면에 넣지 않아요.'),
+        h('p', { class: 'muted small' }, '모든 카드 뒤에 붙는 공통 스타일은 dev/style_card.txt 파일에서 고쳐요.'),
+        h('h2', { style: { marginTop: '18px' } }, '하이레스 다듬기'),
+        h('p', { class: 'muted small' }, '고른 시도의 원본을 키운 뒤 짧게 한 번 더 그려요.'),
+        h('div', { class: 'grid3' }, h('label', { class: 'field' }, '배율', hiScale), h('label', { class: 'field' }, '스텝', hiSteps), h('label', { class: 'field' }, 'denoise', hiDenoise)),
+        h('button', { class: 'btn primary', onclick: save }, '저장'),
+      ),
+      h(
+        'section',
+        { class: 'card' },
+        h('h2', {}, 'ComfyUI 연결'),
+        h('p', { class: 'muted small' }, 'ComfyUI를 먼저 실행해 두세요. 개발자 툴이 내장된 기본 워크플로(모델 불러오기 → 프롬프트 → KSampler → 저장)를 ComfyUI에 보내서 그려요.'),
+        h('label', { class: 'field' }, 'ComfyUI 주소', h('div', { class: 'row' }, url, h('button', { class: 'btn', onclick: check }, '연결 확인'))),
+        checkResult,
+        h('label', { class: 'field' }, '모델 불러오기 방식', loader),
+        ckptBox,
+        splitBox,
+        h('label', { class: 'field' }, '해상도 기준', resolution),
+        h('div', { class: 'grid2' }, h('label', { class: 'field' }, '스텝', steps), h('label', { class: 'field' }, 'CFG', cfg), h('label', { class: 'field' }, '샘플러', sampler), h('label', { class: 'field' }, '스케줄러', scheduler)),
+        h('label', { class: 'field' }, '품질 태그 (프롬프트 맨 앞에 붙어요, Anima 권장: masterpiece, best quality, safe)', quality),
+        h('label', { class: 'field' }, '기본 네거티브 프롬프트 (모든 생성에 붙어요 · CFG 1이면 적용되지 않아요)', negative),
+        h('button', { class: 'btn primary', onclick: save }, '저장'),
+      ),
+    ),
+    h(
+      'section',
+      { class: 'card lora-card' },
+      h('h2', {}, 'LoRA'),
+      h('p', { class: 'muted small' }, 'ComfyUI/models/loras 폴더의 LoRA를 모델 불러오기 뒤에 순서대로 연결해요. 연결 확인을 누르면 파일 목록이 채워져요. 세기는 보통 0.6~1.0, 0이면 적용되지 않아요. 체크포인트·확산 모델과 같은 계열(SDXL / SD1.5 / Anima 등)의 LoRA만 써야 해요.'),
+      h('div', { class: 'two-col even' }, charLora.el, sceneLora.el),
+      h('button', { class: 'btn primary', onclick: save }, '저장'),
+    ),
+  );
+  return {};
+}

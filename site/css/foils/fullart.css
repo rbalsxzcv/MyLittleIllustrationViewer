@@ -1,0 +1,21 @@
+/* 풀아트: 가는 요철 선 + 사선 광택 */
+.fc[data-rarity="fullart"] :is(.fc-texture, .fc-rainbow, .fc-sparkle) { display: block; }
+.fc[data-rarity="fullart"] .fc-texture {
+  background: url(../../img/foil/wave.webp) calc(var(--sx) * 1.2cqw) calc(var(--sy) * 1.2cqw) / 24cqw;
+  opacity: calc(.14 + var(--d) * .4);
+}
+.fc[data-rarity="fullart"] .fc-rainbow {
+  /* 넓은 사선 광택 띠: 거의 흰빛에 푸른색·분홍색만 살짝 */
+  background-image:
+    url(../../img/foil/wave.webp),
+    repeating-linear-gradient(118deg, #06060c 0 14cqw, #5f86d6 23cqw, #f4f6ff 30cqw, #e08fc4 37cqw, #06060c 47cqw 66cqw);
+  background-size: 24cqw, 400cqw 400cqw;
+  background-position: 0 0, calc(-150cqw + var(--sx) * 150cqw) calc(-150cqw + var(--sy) * 50cqw);
+  background-blend-mode: soft-light;
+  opacity: calc(.08 + var(--d) * .66);
+}
+.fc[data-rarity="fullart"] .fc-sparkle {
+  background: linear-gradient(118deg, transparent 38%, #fff 49.5%, #fff 50.5%, transparent 62%) calc(50% + var(--sx) * -110%) 0 / 300% 100% no-repeat;
+  mix-blend-mode: soft-light;
+  opacity: calc(var(--d) * .85);
+}

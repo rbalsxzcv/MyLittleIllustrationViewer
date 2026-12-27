@@ -1,0 +1,24 @@
+/* 스페셜 일러스트: 촘촘한 등고선 요철 + 여러 색 반사 (배경 강하게, 인물 약하게) */
+.fc[data-rarity="special"] :is(.fc-texture, .fc-rainbow, .fc-sparkle) { display: block; }
+.fc[data-rarity="special"] .fc-texture {
+  background: url(../../img/foil/contour.webp) calc(var(--sx) * 2cqw) calc(var(--sy) * 2cqw) / 36cqw;
+  opacity: calc(.25 + var(--d) * .5);
+}
+.fc[data-rarity="special"] .fc-rainbow {
+  background-image:
+    url(../../img/foil/contour.webp),
+    conic-gradient(from calc(var(--sx) * 260deg + var(--sy) * 120deg) at calc(50% + var(--sx) * 90%) calc(45% + var(--sy) * 90%),
+      #ff4f7b, #2b1030 8%, #ffb340 15%, #20301a 23%, #58ec93 31%, #0d2f45 39%, #3cc3ff 47%, #1b1748 55%, #8d6cff 63%, #3a1038 71%, #ff64d4 79%, #3b2410 88%, #ff4f7b);
+  background-size: 36cqw, auto;
+  background-blend-mode: multiply;
+  filter: brightness(1.25) saturate(1.35);
+  opacity: calc(.16 + var(--d) * .84);
+}
+.fc[data-rarity="special"] .fc-sparkle {
+  background: url(../../img/foil/glitter-a.webp) calc(var(--sx) * 5cqw) 0 / 42cqw, url(../../img/foil/glitter-b.webp) calc(var(--sx) * -7cqw) calc(var(--sy) * 9cqw) / 47cqw;
+  background-blend-mode: multiply;
+  filter: brightness(2.4);
+  mix-blend-mode: screen;
+  opacity: calc(.1 + var(--d) * .9);
+}
+.fc[data-rarity="special"] { --mark-bg: linear-gradient(110deg, #ffd1ea, #d8d2ff 50%, #bfeeff); }

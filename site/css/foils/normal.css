@@ -1,0 +1,3 @@
+/* 노멀: 포일 없음. 표면 광택만 살짝 */
+.fc[data-rarity="normal"] .fc-glare { opacity: calc(.08 + var(--d) * .34); }
+.fc[data-rarity="normal"] .fc-face { background: linear-gradient(160deg, #b9b6ad, #96938c 50%, #aaa79f); }

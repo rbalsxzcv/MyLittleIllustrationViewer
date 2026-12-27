@@ -1,0 +1,9 @@
+# (선택) BRIA RMBG 배경 제거용 패키지 — 용량이 커요 (수 GB, 처음 한 번만)
+# 설치하지 않으면 인물 마스크 없이 카드 전체에 포일을 씁니다. RMBG 모델은 비상업 라이선스입니다.
+# NVIDIA 그래픽카드용 torch는 https://pytorch.org 의 설치 명령을 따르세요.
+torch
+torchvision
+transformers
+timm
+kornia
+huggingface_hub

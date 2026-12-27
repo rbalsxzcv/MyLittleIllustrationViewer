@@ -1,0 +1,30 @@
+# ── 비밀 정보 — 절대 커밋하지 않음 ──
+.env
+.env.*
+!.env.example
+dev/secrets/
+*service-account*.json
+*credentials*.json
+*-key.json
+*.pem
+
+# ── 개발자 툴 작업물 (콘티, 프롬프트, 내보내지 않은 카드) ──
+dev/workspace/
+dev/history/
+dev/trash/
+dev/tmp/
+dev/settings.json
+
+# ── 파이썬 ──
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# ── 배포할 때 만들어지는 버전 파일 ──
+site/version.json
+
+# ── OS/에디터 ──
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,37 @@
+/* 레인보우 시크릿: 그림 전체를 무지개로 물들이고 대각선 격자를 반짝이게 */
+.fc[data-rarity="rainbow"] {
+  --spectrum: linear-gradient(125deg, #ff5f8a, #ff9e58 12%, #f5e35c 25%, #63dd8f 38%, #4fc3ff 52%, #8a7bff 66%, #f071e0 80%, #ff5f8a 92%, #ff9e58);
+  --mark-bg: linear-gradient(110deg, #ff9db4, #ffe08a 28%, #9df0bd 50%, #9bd8ff 74%, #d3b4ff);
+}
+.fc[data-rarity="rainbow"] :is(.fc-tint, .fc-texture, .fc-rainbow, .fc-sparkle) { display: block; }
+.fc[data-rarity="rainbow"] .fc-img { filter: brightness(1.08) contrast(.94); }
+.fc[data-rarity="rainbow"] .fc-tint {
+  background: var(--spectrum) var(--px) var(--py) / 135% 135%;
+  opacity: calc(.6 + var(--d) * .22);
+}
+.fc[data-rarity="rainbow"] .fc-texture {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 2.5cqw, rgb(255 255 255 / .85) 2.5cqw 2.85cqw),
+    repeating-linear-gradient(-45deg, transparent 0 2.5cqw, rgb(255 255 255 / .85) 2.5cqw 2.85cqw);
+  opacity: calc(.2 + var(--d) * .45);
+}
+.fc[data-rarity="rainbow"] .fc-rainbow {
+  /* 격자 칸을 번갈아 밝게 + 넓은 무지개 */
+  background-image:
+    repeating-linear-gradient(45deg, #1c1c1c 0 2.85cqw, #a8a8a8 2.85cqw 5.7cqw),
+    repeating-linear-gradient(-45deg, #1c1c1c 0 2.85cqw, #a8a8a8 2.85cqw 5.7cqw),
+    var(--spectrum);
+  background-size: auto, auto, 135% 135%;
+  background-position: 0 0, 0 0, var(--px) var(--py);
+  background-blend-mode: difference, multiply;
+  opacity: calc(.12 + var(--d) * .6);
+}
+.fc[data-rarity="rainbow"] .fc-sparkle {
+  background-image: url(../../img/foil/glitter-b.webp), repeating-linear-gradient(135deg, #111 0 9cqw, #fff 18cqw, #111 27cqw);
+  background-size: 38cqw, 400cqw 400cqw;
+  background-position: calc(var(--sx) * 6cqw) calc(var(--sy) * 4cqw), calc(-150cqw + var(--sx) * 120cqw) calc(-150cqw + var(--sy) * 80cqw);
+  background-blend-mode: multiply;
+  mix-blend-mode: screen;
+  opacity: calc(.18 + var(--d) * .82);
+}
+.fc[data-rarity="rainbow"] .fc-trim { border: .7cqw solid rgb(255 255 255 / .85); }

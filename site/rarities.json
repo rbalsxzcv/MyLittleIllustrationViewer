@@ -1,0 +1,10 @@
+[
+  { "key": "normal",  "name": "노멀",            "mark": "N",  "layout": "framed", "region": "none",    "figure": 1,    "css": "css/foils/normal.css" },
+  { "key": "holo",    "name": "홀로",            "mark": "H",  "layout": "framed", "region": "window",  "figure": 1,    "css": "css/foils/holo.css" },
+  { "key": "reverse", "name": "리버스 홀로",     "mark": "RV", "layout": "framed", "region": "outside", "figure": 1,    "css": "css/foils/reverse.css" },
+  { "key": "fullart", "name": "풀아트",          "mark": "FA", "layout": "full",   "region": "full",    "figure": 0.28, "css": "css/foils/fullart.css" },
+  { "key": "illust",  "name": "일러스트 레어",   "mark": "IL", "layout": "full",   "region": "full",    "figure": 1,    "css": "css/foils/illust.css" },
+  { "key": "special", "name": "스페셜 일러스트", "mark": "SP", "layout": "full",   "region": "full",    "figure": 0.18, "css": "css/foils/special.css" },
+  { "key": "rainbow", "name": "레인보우 시크릿", "mark": "RB", "layout": "full",   "region": "full",    "figure": 1,    "css": "css/foils/rainbow.css" },
+  { "key": "gold",    "name": "골드",            "mark": "GD", "layout": "full",   "region": "full",    "figure": 1,    "css": "css/foils/gold.css" }
+]

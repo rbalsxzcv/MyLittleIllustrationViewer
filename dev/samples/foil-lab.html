@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>포일 확인판</title>
+<link rel="stylesheet" href="../../site/css/card.css">
+<style>
+  body { margin: 0; padding: 18px 24px 40px; background: #26243a; color: #e9e6f5; font: 14px/1.5 "Malgun Gothic", system-ui, sans-serif; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-bottom: 20px; }
+  #grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; max-width: 1360px; margin: auto; touch-action: pan-y; }
+  figure { margin: 0; } figcaption { margin-top: 10px; text-align: center; }
+  @media (max-width: 800px) { #grid { grid-template-columns: 1fr 1fr; gap: 14px; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <label>그림 <select id="art"><option value="knight">마스크 있음 (기사)</option><option value="duelist">마스크 없음 (결투가)</option><option value="sunset">인물 없음 (노을)</option></select></label>
+  <label><input type="checkbox" id="mask" checked> 마스크 사용</label>
+  <label><input type="checkbox" id="all" checked> 함께 기울이기</label>
+  <span>카드 위에서 마우스를 움직이거나 드래그해 보세요</span>
+</div>
+<div id="grid"></div>
+<script type="module">
+  import { loadRarities } from '../../site/js/rarities.js';
+  import { createCard } from '../../site/js/card.js';
+  import { Tilt, attachPointer } from '../../site/js/tilt.js';
+  const $ = (id) => document.getElementById(id);
+  const grid = $('grid');
+  const q = new URLSearchParams(location.search);
+  if (q.get('art')) $('art').value = q.get('art');
+  if (q.get('mask') === '0') $('mask').checked = false;
+  const NAMES = { knight: '빗속의 기사 세레나', duelist: '폐허의 결투', sunset: '성벽 위의 노을' };
+  const info = () => ({ name: NAMES[$('art').value], art: `${$('art').value}.webp`, mask: $('art').value === 'knight' && $('mask').checked ? 'knight-mask.webp' : null });
+  const shared = new Tilt(grid);
+  const cards = (await loadRarities()).map((r) => {
+    const c = createCard(info(), r);
+    const own = new Tilt(c.el);
+    attachPointer(c.el, { aim: (x, y) => ($('all').checked ? shared : own).aim(x, y), release: () => { shared.release(); own.release(); } });
+    const cap = document.createElement('figcaption');
+    cap.textContent = r.name;
+    const fig = document.createElement('figure');
+    fig.append(c.el, cap);
+    grid.append(fig);
+    return c;
+  });
+  const update = () => cards.forEach((c) => c.setCard(info()));
+  $('art').onchange = $('mask').onchange = update;
+  window.lab = { shared, cards };
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>포일 카드 스튜디오 · 개발자 툴</title>
+  <link rel="icon" href="/site/img/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/web/dev.css">
+  <link rel="stylesheet" href="/site/css/card.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">포일 카드 스튜디오 <span class="muted small">이 PC에서만 열려요</span></div>
+    <nav id="tabs"></nav>
+    <div id="status"></div>
+  </header>
+  <main id="main"><p class="muted">불러오는 중…</p></main>
+  <div id="toasts"></div>
+  <div id="busy" hidden><div class="spinner"></div><span>처리 중…</span><button class="btn" hidden>중단</button></div>
+  <script type="module" src="/web/js/app.js"></script>
+</body>
+</html>

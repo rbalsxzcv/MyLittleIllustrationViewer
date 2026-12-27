@@ -1,0 +1,107 @@
+/* 카드 공통: 틀, 레이어 배치, 마스크. 포일 색과 질감은 foils/<키>.css에 있어요.
+   길이는 cqw(카드 폭의 1%)라서 카드 크기가 달라져도 모양이 같아요. */
+:root { --mx: .5; --my: .5; --rx: 0deg; --ry: 0deg; --d: 0; }
+
+.fc {
+  --px: calc(var(--mx) * 100%);
+  --py: calc(var(--my) * 100%);
+  --sx: calc(var(--mx) - .5);          /* -0.5 .. 0.5 */
+  --sy: calc(var(--my) - .5);
+  --art-y: 22%;                        /* 그림 창에서 세로로 보이는 위치 */
+  --win-l: 5cqw; --win-t: 5cqw; --win-w: 90cqw; --win-h: 117cqw;
+  --hue: linear-gradient(100deg, #ff5a7a, #ffb13d, #f6f25a, #57e88a, #46c8ff, #8a6bff, #ff5fd2, #ff5a7a);
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 63 / 88;
+  width: 100%;
+  perspective: 900px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.fc-rot {
+  position: absolute; inset: 0;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  border-radius: 4.6cqw;
+  box-shadow:
+    calc(var(--sx) * -9cqw) calc(2.4cqw + var(--sy) * -9cqw) 7cqw -1.5cqw rgb(10 8 24 / .55),
+    0 .4cqw 1cqw rgb(10 8 24 / .35);
+}
+.is-tilting .fc-rot, .is-tilting.fc .fc-rot { will-change: transform; }
+.fc-face {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  isolation: isolate;                  /* 블렌드가 카드 안에서만 섞이게 */
+  background: #1b1a2b;
+}
+
+/* ── 그림 ── */
+.fc-art { position: absolute; inset: 0; overflow: hidden; }
+.fc-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--art-y); pointer-events: none; }
+
+/* ── 포일 레이어: 자리와 마스크만 (블렌드가 그림과 섞여야 하므로 묶지 않고 하나씩 마스크) ── */
+.fc-layer { position: absolute; inset: 0; pointer-events: none; display: none; }
+.fc-tint { mix-blend-mode: color; }
+.fc-texture { mix-blend-mode: overlay; }
+.fc-rainbow, .fc-sparkle { mix-blend-mode: color-dodge; }
+
+/* 그림 창 안만 */
+.fc[data-region="window"] .fc-layer { inset: auto; left: var(--win-l); top: var(--win-t); width: var(--win-w); height: var(--win-h); border-radius: 1.6cqw; }
+/* 그림 창 바깥만 */
+.fc[data-region="outside"] .fc-layer {
+  -webkit-mask: linear-gradient(#000 0 0) var(--win-l) var(--win-t) / var(--win-w) var(--win-h) no-repeat, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) var(--win-l) var(--win-t) / var(--win-w) var(--win-h) no-repeat, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+/* 인물 마스크: 배경 = 1, 인물 = --fig (마스크가 없는 카드는 이 규칙이 안 걸려서 전체 포일) */
+.fc[data-mask]:is([data-region="window"], [data-region="full"]) .fc-layer {
+  -webkit-mask-image: linear-gradient(rgb(0 0 0 / var(--fig)) 0 0), linear-gradient(#000 0 0), var(--mask);
+  -webkit-mask-composite: source-over, xor;
+  mask-image: linear-gradient(rgb(0 0 0 / var(--fig)) 0 0), linear-gradient(#000 0 0), var(--mask);
+  mask-composite: add, exclude;
+  -webkit-mask-size: cover; mask-size: cover;
+  -webkit-mask-position: 50% var(--art-y); mask-position: 50% var(--art-y);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+
+/* ── 하이라이트: 모든 카드의 표면 광택 ── */
+.fc-glare {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(farthest-corner circle at var(--px) var(--py), rgb(255 255 255 / .75), rgb(255 255 255 / .16) 32%, rgb(20 14 50 / .5) 105%);
+  mix-blend-mode: soft-light;
+  opacity: calc(.12 + var(--d) * .6);
+}
+
+/* ── 틀 있는 카드 ── */
+.fc[data-layout="framed"] .fc-face { background: linear-gradient(160deg, #8d93b4, #626888 45%, #7b7fa2); }
+.fc[data-layout="framed"] .fc-art { inset: auto; left: var(--win-l); top: var(--win-t); width: var(--win-w); height: var(--win-h); border-radius: 1.6cqw; }
+.fc[data-layout="framed"] .fc-trim {
+  position: absolute; left: var(--win-l); top: var(--win-t); width: var(--win-w); height: var(--win-h);
+  border-radius: 1.6cqw; pointer-events: none;
+  box-shadow: 0 0 0 .55cqw #f3efe2, 0 0 0 .95cqw rgb(24 22 48 / .55), inset 0 0 2cqw rgb(12 10 30 / .45);
+}
+.fc[data-layout="framed"] .fc-plate { height: 17.6cqw; padding: 0 6cqw .6cqw; color: #fff; text-shadow: 0 .25cqw .6cqw rgb(20 18 45 / .75); }
+
+/* ── 그림이 가득 찬 카드 ── */
+.fc[data-layout="full"] .fc-trim {
+  position: absolute; inset: 2.1cqw; border-radius: 3cqw; pointer-events: none;
+  border: .4cqw solid rgb(255 255 255 / .6);
+}
+.fc[data-layout="full"] .fc-plate {
+  height: 26cqw; padding: 0 6.4cqw 5.6cqw; align-items: flex-end; color: #fff;
+  background: linear-gradient(transparent, rgb(12 9 30 / .72));
+  text-shadow: 0 .25cqw 1cqw rgb(10 8 28 / .9);
+}
+
+/* ── 이름과 레어도 표시 ── */
+.fc-plate { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 3cqw; pointer-events: none; }
+.fc-name { font: 750 6.3cqw/1.15 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; letter-spacing: -.01em; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; padding-block: .3cqw; }
+.fc-mark { flex: none; min-width: 9.5cqw; padding: 1.1cqw 2cqw; text-align: center; font: 800 3.9cqw/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .06em; text-shadow: none; color: var(--mark-fg, #23213a); background: var(--mark-bg, #f3efe2); clip-path: polygon(1.3cqw 0, 100% 0, 100% calc(100% - 1.3cqw), calc(100% - 1.3cqw) 100%, 0 100%, 0 1.3cqw); }
+
+/* 동작 줄이기: 회전 없이, 포일이 보이는 고정 각도의 빛만 */
+@media (prefers-reduced-motion: reduce) {
+  :root { --mx: .68; --my: .3; --d: .55; }
+  .fc-rot { transform: none; }
+}

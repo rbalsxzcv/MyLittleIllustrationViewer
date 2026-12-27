@@ -1,0 +1,13 @@
+/* 일러스트 레어: 질감 없이, 비눗방울처럼 은은한 무지갯빛 */
+.fc[data-rarity="illust"] :is(.fc-rainbow, .fc-sparkle) { display: block; }
+.fc[data-rarity="illust"] .fc-rainbow {
+  background:
+    radial-gradient(circle at calc(100% - var(--px)) calc(100% - var(--py)), #ffd0e6, #ffe9b8 18%, #c9f7d8 34%, #b7e4ff 52%, #d6c8ff 72%, #ffc7ea);
+  mix-blend-mode: soft-light;
+  opacity: calc(.2 + var(--d) * .46);
+}
+.fc[data-rarity="illust"] .fc-sparkle {
+  background: linear-gradient(calc(100deg + var(--sy) * 50deg), #000 20%, #5a3b52 34%, #57563a 42%, #34574a 50%, #35506a 58%, #4a4070 66%, #000 82%) calc(50% + var(--sx) * -90%) 0 / 260% 100%;
+  opacity: calc(.12 + var(--d) * .75);
+}
+.fc[data-rarity="illust"] .fc-trim { border-color: rgb(255 255 255 / .35); }

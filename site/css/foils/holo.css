@@ -1,0 +1,27 @@
+/* 홀로: 그림 창 안에 세로 무지개 빛줄기 + 작은 별 */
+.fc[data-rarity="holo"] :is(.fc-rainbow, .fc-sparkle, .fc-texture) { display: block; }
+.fc[data-rarity="holo"] .fc-texture {
+  background: repeating-linear-gradient(90deg, #6b6b6b 0 .35cqw, #969696 .35cqw .7cqw);
+  opacity: calc(.12 + var(--d) * .35);
+}
+.fc[data-rarity="holo"] .fc-rainbow {
+  /* 굵기가 다른 빛줄기 × 세로 색 띠. 색과 빛줄기가 서로 반대로 움직임 (배경을 크게 잡아 이음매가 안 보이게) */
+  background-image:
+    repeating-linear-gradient(90deg, #000 0 3cqw, #fff 5.5cqw, #555 7cqw, #000 9cqw 13cqw, #bbb 14.5cqw, #000 17cqw 21cqw),
+    repeating-linear-gradient(90deg, #ff4d6d 0, #ffb03a 9cqw, #eef05a 17cqw, #4fe58b 26cqw, #3fc4ff 36cqw, #7d6bff 46cqw, #ff5fd0 55cqw, #ff4d6d 63cqw);
+  background-size: 400cqw 100%;
+  background-position: calc(-150cqw + var(--sx) * -58cqw + var(--sy) * 10cqw) 0, calc(-150cqw + var(--sx) * 80cqw) 0;
+  background-blend-mode: multiply;
+  filter: brightness(.82) saturate(1.25);
+  opacity: calc(.14 + var(--d) * .8);
+}
+.fc[data-rarity="holo"] .fc-sparkle {
+  /* 별 두 겹: 지나가는 빛띠에 닿은 별만 밝아짐 */
+  background-image: repeating-linear-gradient(115deg, #000 0 8cqw, #fff 20cqw, #000 32cqw), url(../../img/foil/stars.webp), url(../../img/foil/stars.webp);
+  background-size: 400cqw 400cqw, 62cqw 62cqw, 37cqw 37cqw;
+  background-position: calc(-150cqw + var(--sx) * 130cqw) calc(-150cqw + var(--sy) * 60cqw), 4cqw 6cqw, 19cqw 11cqw;
+  background-blend-mode: multiply, screen;
+  filter: brightness(1.7);
+  mix-blend-mode: screen;
+  opacity: calc(.16 + var(--d) * .84);
+}

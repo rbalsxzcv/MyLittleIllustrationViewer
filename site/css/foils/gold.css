@@ -1,0 +1,33 @@
+/* 골드: 그림을 금빛 금속으로 바꾸고 새김 무늬와 금속 반사를 얹음 */
+.fc[data-rarity="gold"] :is(.fc-tint, .fc-texture, .fc-rainbow, .fc-sparkle) { display: block; }
+.fc[data-rarity="gold"] .fc-img { filter: grayscale(1) brightness(.84) contrast(1.06); }
+.fc[data-rarity="gold"] .fc-tint {
+  background: linear-gradient(150deg, #d99a1c, #edb73a 35%, #bd7a14 65%, #e6a92a);
+  opacity: 1;
+}
+.fc[data-rarity="gold"] .fc-texture {
+  background: url(../../img/foil/engrave.webp) 50% 40% / 38cqw;
+  opacity: calc(.34 + var(--d) * .4);
+}
+.fc[data-rarity="gold"] .fc-rainbow {
+  /* 금속 반사: 밝고 어두운 금색 띠가 번갈아 지나감 */
+  background:
+    linear-gradient(108deg, #1a1002 0, #6b4708 14%, #ffd070 22%, #7a530c 30%, #1a1002 44%, #8a6010 56%, #ffe3a0 63%, #6b4708 71%, #1a1002 88%) calc(50% + var(--sx) * -100%) calc(50% + var(--sy) * -60%) / 240% 200%;
+  mix-blend-mode: screen;               /* dodge는 금색을 라임색으로 밀어 버림 */
+  opacity: calc(.16 + var(--d) * .6);
+}
+.fc[data-rarity="gold"] .fc-sparkle {
+  background: url(../../img/foil/glitter-a.webp) calc(var(--sx) * 4cqw) calc(var(--sy) * 5cqw) / 34cqw, radial-gradient(circle at var(--px) var(--py), #ffe7a0, #6b4a10 34%, #000 66%);
+  background-blend-mode: multiply;
+  mix-blend-mode: screen;
+  opacity: calc(var(--d) * .95);
+}
+/* 테두리까지 금속 */
+.fc[data-rarity="gold"] .fc-trim {
+  inset: 0; border-radius: 4.6cqw; border: 3.1cqw solid transparent;
+  background: linear-gradient(calc(130deg + var(--sx) * 90deg), #7a4f0a, #f9dc82 18%, #b87e18 32%, #fff2bd 47%, #a66d10 60%, #f3cc62 78%, #7a4f0a) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); mask-composite: exclude;
+}
+.fc[data-rarity="gold"] .fc-plate { inset: auto 3.1cqw 3.1cqw; height: 23cqw; padding: 0 3.6cqw 2.8cqw; border-radius: 0 0 1.6cqw 1.6cqw; color: #fff0bf; background: linear-gradient(transparent, rgb(48 28 0 / .8)); }
+.fc[data-rarity="gold"] { --mark-fg: #3d2600; --mark-bg: linear-gradient(120deg, #f7d774, #fff4c9 45%, #d39a2a); }

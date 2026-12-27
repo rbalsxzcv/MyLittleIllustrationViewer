@@ -1,0 +1,57 @@
+/* 감상 화면: 짙은 초록 카드 매트 위에 카드를 올려 둔 느낌 */
+:root { --mat: #1c2624; --mat-2: #26332f; --line: #40514b; --ink: #eef1ea; --soft: #a9b8b0; --lime: #d9e8a0; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; background: var(--mat); color: var(--ink); font: 15px/1.55 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+h1 { margin: 0; font-size: 1.35rem; line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; border-radius: 4px; }
+main { max-width: 1320px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 26px; min-height: 40px; }
+.spacer { flex: 1; }
+.count, .note { color: var(--soft); font-size: .9rem; }
+.btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 15px; font: inherit; font-weight: 600; text-decoration: none; white-space: nowrap; color: var(--ink); background: var(--mat-2); border: 1px solid var(--line); border-radius: 7px; cursor: pointer; }
+.btn:hover { border-color: var(--soft); }
+.btn.is-off { opacity: .35; cursor: default; pointer-events: none; }
+.btn:disabled { opacity: .6; }
+.sensor { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.check { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; }
+.check input { width: 18px; height: 18px; accent-color: var(--lime); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 43vw), 1fr)); gap: clamp(16px, 2.4vw, 32px); }
+.grid.compare { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tile { display: block; }
+.grid .fc { touch-action: pan-y; }
+figure { margin: 0; }
+figcaption { margin-top: 10px; text-align: center; font-size: .92rem; color: var(--soft); }
+.is-current figcaption { color: var(--lime); font-weight: 700; }
+
+.detail { display: grid; grid-template: "bar bar" auto "stage panel" 1fr / minmax(0, 1fr) minmax(280px, 360px); column-gap: clamp(24px, 5vw, 72px); }
+.detail .bar { grid-area: bar; }
+.stage { grid-area: stage; display: grid; justify-items: center; align-items: start; }
+.stage .fc { width: min(100%, 520px, calc((100dvh - 150px) * 63 / 88)); touch-action: none; }
+.panel { grid-area: panel; align-self: center; display: grid; gap: 22px; }
+.panel h1 { font-size: 1.7rem; }
+.rarities { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+.rarities legend { padding: 0; margin-bottom: 8px; color: var(--soft); font-size: .9rem; }
+.rarities label { position: relative; }
+.rarities input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+/* 카드의 레어도 표시처럼 모서리를 자른 버튼 */
+.rarities span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 8px; text-align: center; font-weight: 600; line-height: 1.25; word-break: keep-all; background: var(--mat-2); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.rarities label:hover span { background: #31413c; }
+.rarities input:checked + span { background: var(--lime); color: #1c2624; }
+.rarities input:focus-visible + span { box-shadow: inset 0 0 0 3px #fff; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.message { min-height: 70dvh; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; }
+.message p { margin: 0; color: var(--soft); }
+
+@media (max-width: 900px) { .grid.compare { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .detail { grid-template: "bar" auto "stage" auto "panel" auto / minmax(0, 1fr); row-gap: 0; }
+  .detail .bar { gap: 10px 6px; margin-bottom: 16px; }
+  .detail .bar .btn { padding: 0 12px; }
+  .stage .fc { width: min(82vw, calc((100dvh - 330px) * 63 / 88)); min-width: min(230px, 82vw); }
+  .panel { margin-top: 28px; gap: 16px; }
+  .panel h1 { font-size: 1.35rem; }
+}
