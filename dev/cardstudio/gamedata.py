@@ -1,6 +1,6 @@
 """게임 데이터 원본: dev/game/ (설정, 카드, 이벤트, 배경과 인물). 내보내기로만 site/data/game/에 들어갑니다.
 
-    settings.json   cards.json(콘티 포함)   scenes.json   events/ev_0001.json …   ids.json(다음 번호)
+    settings.json   cards.json(콘티 포함)   scenes.json(콘티 포함)   events/ev_0001.json …   ids.json(다음 번호)
 원본은 git으로 관리하지만 배포 탭의 커밋은 site/만 하므로 따로 커밋해야 합니다.
 """
 import hashlib
@@ -79,9 +79,8 @@ def read_events():
 
 
 def art_list():
-    """게임 카드에 연결할 수 있는 그림: 공개한 카드 + 임시 그림"""
-    mine = [{"id": c["id"], "name": c["name"], "thumb": f"/ws/{c['thumb']}", "mask": f"/ws/{c['mask']}" if c.get("useMask") else None} for c in cards.read_all() if c.get("public")]
-    return mine + [{"id": c["id"], "name": c["name"], "thumb": f"/site/{c['art']}", "mask": f"/site/{c['mask']}" if c.get("mask") else None} for c in _site("placeholders", {"cards": []})["cards"]]
+    """게임 카드에 연결할 수 있는 그림: 공개한 카드"""
+    return [{"id": c["id"], "name": c["name"], "thumb": f"/ws/{c['thumb']}", "mask": f"/ws/{c['mask']}" if c.get("useMask") else None} for c in cards.read_all() if c.get("public")]
 
 
 def overview():
@@ -440,8 +439,8 @@ def scene_file(name):
     return scenes_dir() / name
 
 
-def update_scene(kind, scene_id, name):
-    """이름을 고치거나, 없는 id면 새로 추가"""
+def update_scene(kind, scene_id, name, conti=None):
+    """이름과 콘티를 고치거나, 없는 id면 새로 추가 (conti가 None이면 그대로)"""
     group = {"background": "backgrounds", "character": "characters"}.get(kind)
     if not group:
         raise ValueError("배경인지 인물인지 골라 주세요")
@@ -456,7 +455,10 @@ def update_scene(kind, scene_id, name):
         if item:
             item["name"] = name
         else:
-            data[group].append({"id": scene_id, "name": name})
+            item = {"id": scene_id, "name": name}
+            data[group].append(item)
+        if conti is not None:
+            item["conti"] = str(conti).strip()[:500]
         store.write_json(config.GAME / "scenes.json", data)
         return data
 

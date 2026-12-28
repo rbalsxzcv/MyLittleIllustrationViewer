@@ -34,7 +34,7 @@ export function createBench({ card, rarityOf, lensZoom, lensForMouse, calm }) {
     const ht = el.clientHeight;
     if (!w || !ht) return;
     const f = focus ?? { x: 0, y: 0, w: W, h: H };
-    const pad = focus ? 26 : 14;
+    const pad = focus ? 26 : 8;
     const s = Math.min((w - pad * 2) / f.w, (ht - pad * 2) / f.h, focus ? 14 : 5.2);
     const dpr = Math.min(2, devicePixelRatio || 1);
     view = { s, ox: w / 2 - (f.x + f.w / 2) * s, oy: ht / 2 - (f.y + f.h / 2) * s, w, h: ht, dpr };

@@ -48,10 +48,10 @@ export function openCard(g, item, actions = []) {
   let back = false;
   const close = openSheet(cardOf(d, item.card).name, h('div', { class: 'zoom' },
     h('div', { class: 'zoom-card' }, card.el),
-    h('p', { class: 'zoom-info' }, `${finishName(d, item.finish)}${item.genuine ? '' : ` · ${T.evening.fake}`}`, h('b', {}, `${T.evening.value} ${won(valueOf(s, d, item))}`)),
+    h('div', { class: 'zoom-side' }, h('p', { class: 'zoom-info' }, `${finishName(d, item.finish)}${item.genuine ? '' : ` · ${T.evening.fake}`}`, h('b', {}, `${T.evening.value} ${won(valueOf(s, d, item))}`)),
     g.d.describe(cardOf(d, item.card)) && h('p', { class: 'zoom-text' }, d.describe(cardOf(d, item.card))),
     spark(s.market[item.card]),
-    h('div', { class: 'row' }, button('↺', () => flip(card, (back = !back))), actions.map((a) => button(a.label, () => (close(), a.run()), { main: a.main, disabled: a.disabled })))));
+    h('div', { class: 'row' }, button('↺', () => flip(card, (back = !back))), actions.map((a) => button(a.label, () => (close(), a.run()), { main: a.main, disabled: a.disabled }))))));
   return close;
 }
 
@@ -79,7 +79,7 @@ export function spark(list) {
   return h('div', { class: 'spark-box' }, h('span', {}, T.evening.graph), svg, h('b', {}, `${now >= list.at(-2) ? '▲' : '▼'} ${Math.round(now * 100)}%`));
 }
 
-/** 아래에서 올라오는 창. 닫는 함수를 돌려줌 */
+/** 가운데 뜨는 창. 닫는 함수를 돌려줌 */
 export function openSheet(title, body, { onClose } = {}) {
   const before = document.activeElement;
   const close = () => {

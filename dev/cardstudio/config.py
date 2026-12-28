@@ -1,6 +1,6 @@
 """경로와 환경 변수.
 
-비밀 정보(키 파일 경로, 프로젝트 ID)는 코드에 넣지 않고 dev/.env 또는 환경 변수로만 받습니다.
+Vertex AI 키(JSON)는 dev/secrets/에 넣고(vertexkey.py), 나머지 설정은 dev/.env 또는 환경 변수로 받습니다.
 """
 import os
 from pathlib import Path
@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]  # 저장소 루트
 DEV = ROOT / "dev"
 WEB = DEV / "web"
 GAME = DEV / "game"  # 게임 데이터 원본 (git으로 관리, 배포되지 않음)
+SECRETS = DEV / "secrets"  # Vertex AI 키 파일을 넣는 폴더 (안내 파일만 git에 올라감)
 SITE = ROOT / "site"  # GitHub Pages로 배포되는 폴더 (이 폴더만 공개)
 
 if load_dotenv:
@@ -32,7 +33,6 @@ HISTORY = DATA / "history"  # 생성 시도 기록
 TRASH = DATA / "trash"  # 삭제한 파일 보관
 SETTINGS = DATA / "settings.json"
 
-GCP_PROJECT = env("GOOGLE_CLOUD_PROJECT")
 GCP_LOCATION = env("GOOGLE_CLOUD_LOCATION", "global")
 TEXT_MODEL = env("TG_TEXT_MODEL", "gemini-3.8-flash")
 
@@ -50,14 +50,6 @@ CARD_RATIO = (63, 88)
 CARD_MAX_W = 1040  # 카드 그림 최대 폭 (이보다 크면 줄임, 키우지는 않음)
 THUMB_W = 360
 CROP_Y = 0.35  # 세로를 자를 때 위에서 몇 %를 버릴지 (얼굴이 위쪽에 있으므로 아래를 더 자름)
-
-
-def vertex_configured():
-    """LLM을 쓸 준비가 되었는지 (키 내용은 읽지 않고 존재만 확인)"""
-    if FORCE_MOCK or not GCP_PROJECT:
-        return False
-    key = env("GOOGLE_APPLICATION_CREDENTIALS")
-    return key is None or Path(key).is_file()
 
 
 def style():

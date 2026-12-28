@@ -46,6 +46,10 @@ def check(site):
             for x in json.loads(path.read_text(encoding="utf-8")).get(group, []):
                 if private & set(x):
                     problems.append(f"game/{name}.json {x.get('id')}: 공개하지 않는 항목 {sorted(private & set(x))}")
+    path = site / "data" / "game" / "scenes.json"
+    if path.exists():
+        for group in json.loads(path.read_text(encoding="utf-8")).values():
+            problems += [f"game/scenes.json {x.get('id')}: 공개하지 않는 항목 ['conti']" for x in group if "conti" in x]
     used = set()
     for c in cards:
         extra = set(c) - ALLOWED_KEYS

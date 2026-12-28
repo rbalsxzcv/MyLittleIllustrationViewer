@@ -25,8 +25,8 @@ CARD_RULES = """ASSET: portrait (2:3) illustration for a collectible foil card â
 - Follow the requested composition (camera distance, angle, gaze) and mood literally when they are given; otherwise choose ones that tell the story best.
 - Never put text, letters, a logo, a frame or a border in the picture. The card name is only a hint about the subject: never write it as text to draw."""
 
-BACKGROUND_RULES = """ASSET: tall portrait (9:16) background for a visual-novel style game scene. Characters and a text box are drawn over it by the app.
-- One place seen from eye level, with a clear floor or counter. Keep the middle and the lower third calm and uncluttered; put the interesting details at the sides and the top.
+BACKGROUND_RULES = """ASSET: wide landscape (16:9) background for a visual-novel style game scene. Characters and a text box are drawn over it by the app.
+- One place seen from eye level, with a clear floor or counter. Keep the middle and the lower third calm and uncluttered; put the interesting details at the sides and in the upper half. A thin strip at the top and bottom may be cropped on wide screens.
 - Even, readable lighting that matches the requested time of day. Fill the whole picture edge to edge.
 - Never put text, letters, signs with writing, a logo, a frame or a border in the picture. The name is only a hint: never write it as text to draw."""
 

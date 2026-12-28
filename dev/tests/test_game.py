@@ -168,14 +168,14 @@ class SceneTest(GameBase):
     def draw(self, kind, **inp):
         return self.call("post", "/api/jobs", {"kind": kind, "input": {"name": "그림", **inp}})
 
-    def test_background_has_no_people_and_is_tall(self):
+    def test_background_has_no_people_and_is_wide(self):
         job = self.draw("background", scene="비 오는 골목", person="소녀")
         a = job["attempts"][0]
         self.assertIn("no humans", a["prompt"])
         from PIL import Image
 
         w, h = Image.open(jobs.original_path(job, a)).size
-        self.assertGreater(h / w, 1.7)
+        self.assertGreater(w / h, 1.7)
         r = self.call("post", f"/api/jobs/{job['id']}/approve", {"attempt": 1, "target": "street"})
         self.assertEqual(next(b for b in r["scenes"]["backgrounds"] if b["id"] == "street")["image"], "street.webp")
         self.assertEqual(self.c.get("/ws/scenes/street.webp").status_code, 200)

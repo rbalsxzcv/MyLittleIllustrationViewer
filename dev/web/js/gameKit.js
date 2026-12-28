@@ -58,9 +58,12 @@ export function finishPicker(g, value, cardId, onChange) {
   return h('div', { class: 'finish-pick' }, view.el, h('div', {}, field('진짜로 있는 조합', combo), h('div', { class: 'grid2' }, axes)));
 }
 
-/** 게임 화면을 그대로 띄움 (저장하지 않음). send: 준비되면 보냄 */
+/** 게임 화면을 그대로 띄움 (저장하지 않음). send: 준비되면 보냄
+ * 게임은 가로 화면이 전제라서 960×540으로 그린 뒤 칸 너비에 맞춰 줄임 */
 export function gamePreview(onScene) {
-  const frame = h('iframe', { class: 'game-frame', title: '게임 미리보기' });
+  const frame = h('iframe', { title: '게임 미리보기' });
+  const box = h('div', { class: 'game-frame' }, frame);
+  new ResizeObserver(() => (frame.style.transform = `scale(${box.clientWidth / 960})`)).observe(box);
   let ready = false;
   let waiting = null;
   const onMessage = (e) => {
@@ -75,7 +78,7 @@ export function gamePreview(onScene) {
   };
   addEventListener('message', onMessage);
   return {
-    el: frame,
+    el: box,
     /** 매번 처음부터: 화면을 다시 띄우고 준비되면 보냄 */
     send(message) {
       ready = false;

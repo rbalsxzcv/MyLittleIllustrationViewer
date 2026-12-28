@@ -3,11 +3,11 @@
 | 항목 | 쓰는 곳 | 라이선스 |
 |---|---|---|
 | BRIA RMBG-2.0 / 1.4 | 인물 마스크 (`dev/cardstudio/cutout.py`) | **비상업.** 상업적으로 쓰려면 별도 계약 필요. 대체 모델은 아래 표 |
-| 샘플 그림 3장 (`dev/samples`, `site/img/game/sample-*`) | 게임 임시 카드 | 원본 게임 레포의 그림. 만든 모델과 LoRA의 라이선스 **확인 필요** |
+| 샘플 그림 3장 (`dev/samples`)과 마스크 (`site/img/game/sample-knight-mask.webp`) | 포일 확인판, 연습장의 윤곽 자르기 | 원본 게임 레포의 그림. 만든 모델과 LoRA의 라이선스 **확인 필요** |
 | 포일 질감 (`site/img/foil`) | 포일 | `dev/tools/make_textures.py`로 직접 생성 |
 | 글꼴 | 전체 | 파일을 넣지 않고 기기에 있는 글꼴 사용 |
 | 소리 | 게임 효과음 | 파일 없음. `site/js/game/sound.js`가 직접 만들어 냄 |
-| 배경, 인물, 그림 없는 카드의 문양 | 게임 임시 그림 | `scenery.js`, `art.js`에서 직접 그린 SVG |
+| 그림이 없는 자리의 파일명 | 게임 카드, 배경, 인물 | `textImage.js`가 글자만 적은 SVG |
 
 ## 배경 제거 모델 대안 (2026-12 조사)
 

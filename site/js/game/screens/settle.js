@@ -45,9 +45,8 @@ export function settleView(g, ui) {
       h('p', { class: billing ? 'warn' : null }, last ? S.last : billing && interestDue(s.debt) ? fill(S.billing, { penalty: s.settings.penalty }) : S.nextBill(nextBilling(s.day + (billing ? 1 : 0), s.settings) - s.day)),
       !last && h('p', {}, S.forecast(won(o.due))),
       max > 0 && [h('div', { class: 'pay-amount' }, h('span', {}, S.amount), out), slider, h('div', { class: 'row' }, button(S.onlyInterest, () => set(interestDue(s.debt)), { disabled: !interestDue(s.debt) }), button(S.half, () => set(Math.floor(max / 2))), button(S.all, () => set(max))), saved, payBtn]),
-    h('footer', { class: 'foot' }, button(last ? S.lastEnd : S.end, async () => {
+  ], { bg: 'shop_night', cls: 'is-night is-settle', foot: button(last ? S.lastEnd : S.end, async () => {
       if (billing && !last && interestDue(s.debt) && !(await ask(S.confirm, S.confirmYes, S.confirmNo))) return;
       ui.endDay();
-    }, { main: true })),
-  ], { bg: 'shop_night', cls: 'is-night' });
+    }, { main: true }) });
 }

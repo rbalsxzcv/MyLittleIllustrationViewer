@@ -45,10 +45,10 @@ async function title(d) {
     if (!state) return toast(T.title.badSave);
     play(state);
   };
-  const hero = itemCard(d, { card: d.cards.find((c) => c.art === d.placeholders[0].id).id, finish: { foil: d.finishes.genuine.at(-1).finish.foil, text: 'foil' } }, { live: true });
+  const hero = itemCard(d, { card: (d.cards.find((c) => c.art) ?? d.cards[0]).id, finish: { foil: d.finishes.genuine.at(-1).finish.foil, text: 'foil' } }, { live: true });
   show(h('section', { class: 'title' },
-    h('header', {}, h('h1', {}, TITLE), h('p', {}, T.title.tag)),
     h('div', { class: 'title-card' }, hero.el),
+    h('header', {}, h('h1', {}, TITLE), h('p', {}, T.title.tag)),
     h('nav', {},
       saved && !saved.ended && [button(T.title.cont, () => play(saved), { main: true }), h('p', {}, T.title.saved(saved.day))],
       button(T.title.start, fresh, { main: !saved || !!saved.ended }),
@@ -84,6 +84,8 @@ function preview(d) {
   parent.postMessage({ type: 'ready' }, location.origin);
 }
 
+// 세로 화면이면 게임을 가리고 돌려 달라고 안내 (보이고 숨기는 것은 game.css)
+document.body.append(h('div', { class: 'rotate', role: 'status' }, h('i', { 'aria-hidden': 'true' }), h('b', {}, T.rotate[0]), h('p', {}, T.rotate[1])));
 applyCalm();
 reducedMotion.addEventListener('change', () => location.reload());
 loadData().then((d) => (new URLSearchParams(location.search).has('preview') && parent !== window ? preview(d) : title(d))).catch((e) => {

@@ -19,9 +19,10 @@ export function eveningView(g, ui) {
   const E = T.evening;
   const reload = () => {
     ui.commit();
-    const y = scrollY;
-    ui.show(eveningView(g, ui));
-    scrollTo(0, y);
+    const y = document.querySelector('.play-body')?.scrollTop ?? 0;
+    const el = eveningView(g, ui);
+    ui.show(el);
+    el.querySelector('.play-body').scrollTop = y;
   };
   const done = (ok, name = 'coin') => {
     if (!ok) return;
@@ -136,6 +137,5 @@ export function eveningView(g, ui) {
   return ui.frame([
     h('nav', { class: 'tabs' }, TABS.map((k) => h('button', { type: 'button', 'aria-pressed': String(k === tab), onclick: () => { tab = k; sound('tap'); ui.show(eveningView(g, ui)); } }, E[k]))),
     h('section', { class: 'evening' }, views[tab]()),
-    h('footer', { class: 'foot' }, button(E.close, ui.next, { main: true })),
-  ]);
+  ], { foot: button(E.close, ui.next, { main: true }) });
 }

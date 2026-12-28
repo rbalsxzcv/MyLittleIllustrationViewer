@@ -15,7 +15,10 @@ import { optionSwitches } from './parts.js';
 /** @param show (요소, 정리 함수) => void   @param onExit 첫 화면으로 */
 export function openPractice(d, show, onExit) {
   const { rarityOf, finishes, patterns, outlines } = d;
-  const cards = d.placeholders;
+  // 그림이 있는 게임 카드로 연습. 윤곽을 자를 수 있는 카드가 아직 없으면 연습 카드(마스크만 있음)를 함께 둠
+  const made = [...new Map(d.cards.filter((c) => c.art).map((c) => [c.art, d.artOf(c.id)]).filter(([, a]) => a.id)).values()];
+  const cuttable = made.filter((c) => canDepth(c, outlines[c.id]));
+  const cards = [...cuttable, ...(cuttable.length ? [] : d.placeholders), ...made.filter((c) => !cuttable.includes(c))].slice(0, 6);
   const info = (c) => c;
   const axis = (key) => finishes.axes.find((a) => a.key === key);
   const order = { cardId: cards[0].id, to: normalizeFinish({ foil: 'holo', text: 'foil' }, finishes), pattern: patterns[0].key };

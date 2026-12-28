@@ -44,6 +44,5 @@ export function morningView(g, ui) {
   return ui.frame([
     h('section', { class: 'slip news' }, h('h2', {}, T.morning.newsTitle), h('ul', {}, (lines.length ? lines : [T.morning.quiet]).map((x) => h('li', {}, x)))),
     h('section', { class: 'panel' }, h('h2', {}, T.morning.title), h('ul', { class: 'wares' }, packs), !stock && h('p', { class: 'warn' }, T.morning.none)),
-    h('footer', { class: 'foot' }, button(T.morning.open, ui.next, { main: true })),
-  ]);
+  ], { cls: 'is-morning', foot: button(T.morning.open, ui.next, { main: true }) });
 }

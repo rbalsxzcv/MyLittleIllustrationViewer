@@ -18,7 +18,7 @@ export function gameCardsTab(root, { select }) {
 
   function paintList(current) {
     const items = g.cards.filter((c) => (!filter.cls || (c.cls ?? 'common') === filter.cls) && (!filter.kind || c.kind === filter.kind) && (!filter.art || (filter.art === 'none') === !c.art) && c.name.includes(filter.word));
-    count.textContent = `${items.length}장 · 그림이 없는 카드 ${g.cards.filter((c) => !c.art).length}장 (게임에서는 문양으로 나와요)`;
+    count.textContent = `${items.length}장 · 그림이 없는 카드 ${g.cards.filter((c) => !c.art).length}장 (게임에서는 파일명 글자로 나와요. 일괄 생성 탭에서 한꺼번에 그릴 수 있어요)`;
     list.replaceChildren(...items.map((c) => h('button', { class: ['card-pick', c.id === current && 'active'], onclick: () => open(c.id) }, h('img', { src: g.artOf(c.id).thumb, loading: 'lazy', alt: '' }), h('b', {}, c.name), h('span', { class: 'muted' }, `${KINDS[c.kind]} · ${c.tier}${c.art ? '' : ' · 그림 없음'}`))));
   }
 
@@ -71,7 +71,7 @@ export function gameCardsTab(root, { select }) {
           field('등급', sel(['C', 'B', 'A', 'S'].map((t) => [t, t]), c.tier, (v) => (c.tier = v))),
           c.kind === 'character' ? field('체력', num(c.hp, (v) => (c.hp = v))) : field('기력', num(c.cost, (v) => (c.cost = v))),
           field('기본 가격', num(c.base, (v) => (c.base = v)))),
-        field('연결한 그림', sel([['', '없음 (문양으로 표시)'], ...g.arts.map((a) => [a.id, `${a.name} (${a.id})`])], c.art ?? '', (v) => {
+        field('연결한 그림', sel([['', '없음 (파일명으로 표시)'], ...g.arts.map((a) => [a.id, `${a.name} (${a.id})`])], c.art ?? '', (v) => {
           c.art = v || null;
           const a = g.arts.find((x) => x.id === v);
           if (a) art.src = a.thumb;

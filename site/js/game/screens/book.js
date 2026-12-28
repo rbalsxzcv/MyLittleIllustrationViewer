@@ -54,10 +54,11 @@ export function openDeck(g, ui, onDone = ui.go) {
     body.replaceChildren(
       h('p', { class: bad ? 'warn' : null }, `${K.count(s.deck.length, d.balance.battle.deck)} · ${bad ? T.evening.deckBad[bad] : `✓ ${T.evening.deckOk}`}`),
       inside.some((x) => !x.genuine) ? h('p', { class: 'warn' }, K.fakeWarn) : '',
-      h('h3', {}, K.inDeck), h('ul', { class: 'deck-list' }, inside.map((x) => row(x, true))),
-      h('h3', {}, K.rest),
+      h('div', { class: 'deck-cols' },
+      h('section', {}, h('h3', {}, K.inDeck), h('ul', { class: 'deck-list' }, inside.map((x) => row(x, true)))),
+      h('section', {}, h('h3', {}, K.rest),
       h('div', { class: 'row' }, [[null, K.all], ...d.classes.map((c) => [c.key, c.name]), ['common', T.battle.common]].map(([k, label]) => h('button', { type: 'button', class: 'btn', 'aria-pressed': String(k === cls), onclick: () => { cls = k; sound('tap'); paint(); } }, label))),
-      h('ul', { class: 'deck-list' }, outside.map((x) => row(x, false))));
+      h('ul', { class: 'deck-list' }, outside.map((x) => row(x, false))))));
   };
   paint();
   openSheet(K.title, body, { onClose: onDone });

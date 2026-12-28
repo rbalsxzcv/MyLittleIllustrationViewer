@@ -61,10 +61,14 @@ class ApiTest(Base):
         self.assertEqual(self.c.get("/api/jobs").get_json(), [])
 
     def test_secrets_not_in_responses(self):
-        with mock.patch.object(config, "GCP_PROJECT", "my-secret-project"):
+        config.SECRETS.mkdir()
+        key = {"type": "service_account", "project_id": "my-secret-project", "private_key": "secret-pem", "client_email": "secret-bot@x", "token_uri": "https://x"}
+        for name, data in (("secret-file.json", key), ("secret-file2.json", key)):  # 하나일 때와 여러 개라 안내가 나올 때
+            (config.SECRETS / name).write_text(json.dumps(data), encoding="utf-8")
             for url in ("/api/status", "/api/settings"):
-                self.assertNotIn("my-secret-project", self.c.get(url).get_data(as_text=True))
-            self.assertNotIn("my-secret-project", genai._safe(Exception("404 projects/my-secret-project/x")))
+                text = self.c.get(url).get_data(as_text=True)
+                for secret in ("my-secret", "secret-pem", "secret-bot", "secret-file"):
+                    self.assertNotIn(secret, text)
 
     def test_settings_are_cleaned(self):
         s = self.post("/api/settings", {"comfy": {"url": "file:///x", "steps": 9999, "cfg": "x", "hires": {"scale": 9}, "sampler": None}, "junk": 1}, method="put")

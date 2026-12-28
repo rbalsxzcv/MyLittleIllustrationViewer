@@ -1,7 +1,5 @@
 {
   "cards": [
-    { "id": "sample_knight", "name": "빗속의 기사 세레나", "art": "img/game/sample-knight.webp", "mask": "img/game/sample-knight-mask.webp" },
-    { "id": "sample_duelist", "name": "폐허의 결투", "art": "img/game/sample-duelist.webp" },
-    { "id": "sample_sunset", "name": "성벽 위의 노을", "art": "img/game/sample-sunset.webp" }
+    { "id": "sample_knight", "name": "연습 카드", "file": "practice.webp", "mask": "img/game/sample-knight-mask.webp" }
   ]
 }

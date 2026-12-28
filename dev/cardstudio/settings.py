@@ -1,4 +1,4 @@
-"""작업 환경 설정 (dev/settings.json, git에 안 올라감). 키는 여기에 넣지 않고 dev/.env에만."""
+"""작업 환경 설정 (dev/settings.json, git에 안 올라감). 키는 여기에 넣지 않고 dev/secrets/에만."""
 import copy
 import threading
 

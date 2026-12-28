@@ -28,7 +28,7 @@
    "tier": "S",
    "hp": 30,
    "base": 24000,
-   "art": "sample_duelist",
+   "art": null,
    "ability": {
     "when": "turnStart",
     "effects": [
@@ -47,7 +47,7 @@
    "tier": "S",
    "hp": 28,
    "base": 30000,
-   "art": "sample_duelist",
+   "art": null,
    "ability": {
     "when": "swapIn",
     "effects": [
@@ -70,7 +70,7 @@
    "tier": "S",
    "hp": 34,
    "base": 24000,
-   "art": "sample_sunset",
+   "art": null,
    "ability": {
     "when": "turnStart",
     "effects": [
@@ -89,7 +89,7 @@
    "tier": "S",
    "hp": 35,
    "base": 30000,
-   "art": "sample_sunset",
+   "art": null,
    "ability": {
     "when": "swapIn",
     "effects": [
@@ -108,7 +108,7 @@
    "tier": "S",
    "hp": 34,
    "base": 24000,
-   "art": "sample_knight",
+   "art": null,
    "ability": {
     "when": "turnStart",
     "effects": [
@@ -127,7 +127,7 @@
    "tier": "S",
    "hp": 35,
    "base": 30000,
-   "art": "sample_knight",
+   "art": null,
    "ability": {
     "when": "swapIn",
     "effects": [
@@ -676,7 +676,7 @@
    "tier": "B",
    "cost": 2,
    "base": 1600,
-   "art": "sample_knight",
+   "art": null,
    "effects": [
     {
      "op": "prick",
@@ -835,7 +835,7 @@
    "tier": "S",
    "cost": 5,
    "base": 15000,
-   "art": "sample_knight",
+   "art": null,
    "effects": [
     {
      "op": "hit",
@@ -962,7 +962,7 @@
    "tier": "B",
    "cost": 3,
    "base": 1500,
-   "art": "sample_knight",
+   "art": null,
    "effects": [
     {
      "op": "hit",
@@ -1109,7 +1109,7 @@
    "tier": "A",
    "cost": 4,
    "base": 3800,
-   "art": "sample_knight",
+   "art": null,
    "effects": [
     {
      "op": "hit",
@@ -1169,7 +1169,7 @@
    "tier": "A",
    "cost": 3,
    "base": 4200,
-   "art": "sample_knight",
+   "art": null,
    "effects": [
     {
      "op": "guard",

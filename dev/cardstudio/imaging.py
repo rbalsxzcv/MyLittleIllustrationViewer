@@ -5,7 +5,7 @@ import random
 from . import comfy, config, genai, jobs, prompts, settings
 from .genai import GenError
 
-ASPECTS = {"card": "2:3", "background": "9:16", "character": "2:3"}
+ASPECTS = {"card": "2:3", "background": "16:9", "character": "2:3"}
 
 
 def write_prompt(inp, reasons=(), previous=None, kind="card"):
@@ -67,7 +67,7 @@ def generate_attempt(job, prompt=None, negative="", source="manual", rewrite=Fal
     aspect = ASPECTS[jobs.kind_of(job)]
     if config.FORCE_MOCK:
         seed = random.randint(1, 2**31)
-        image = genai.mock_image(a["full"], comfy.SIZES[c["resolution"]][aspect], job["input"]["name"], a["person"], seed)
+        image = genai.mock_image(comfy.SIZES[c["resolution"]][aspect], job["input"]["name"], f"a{len(job['attempts']) + 1:02d}-original.png")
         a["notes"].append("모의 모드 그림이에요 (TG_MOCK=1)")
     else:
         image, seed = comfy.generate(a["full"], a["neg"], aspect, c, cancel=cancel, loras=a["loras"])

@@ -43,6 +43,34 @@
    "name": "나"
   },
   {
+   "id": "customer_1",
+   "name": "손님 1"
+  },
+  {
+   "id": "customer_2",
+   "name": "손님 2"
+  },
+  {
+   "id": "customer_3",
+   "name": "손님 3"
+  },
+  {
+   "id": "customer_4",
+   "name": "손님 4"
+  },
+  {
+   "id": "customer_5",
+   "name": "손님 5"
+  },
+  {
+   "id": "customer_6",
+   "name": "손님 6"
+  },
+  {
+   "id": "customer_spy",
+   "name": "수첩 든 손님"
+  },
+  {
    "id": "narrator",
    "name": ""
   }

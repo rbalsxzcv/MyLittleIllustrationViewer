@@ -8,14 +8,14 @@ import { sel } from './gameKit.js';
 
 const original = (job, a) => `/history/${job.id}/${a.original}`;
 
-/** @param {{onApproved:(card)=>void, onChange?:()=>void, scene?:{items, target, moods}}} opts  scene: 게임 배경 · 인물 작업일 때 연결할 곳 */
+/** @param {{onApproved:(card)=>void, onChange?:()=>void, scene?:{items, target, mood?, moods}}} opts  scene: 게임 배경 · 인물 작업일 때 연결할 곳 */
 export function jobPanel(job, { onApproved, onChange, scene = null }) {
   let current = job;
   let selected = job.attempts.at(-1).n;
   let rarity = state.cards.find((c) => c.id === job.approved?.cardId)?.rarity || 'illust';
   let useMask = true;
   let target = scene?.items.some((x) => x.id === scene.target) ? scene.target : scene?.items[0]?.id;
-  let mood = 'normal';
+  let mood = scene?.mood ?? 'normal';
   const root = h('div', { class: 'job-panel' });
   const url = (path) => `/api/jobs/${current.id}/${path}`;
 

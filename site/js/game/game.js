@@ -47,8 +47,8 @@ export function startGame(g, { show, save, onExit, test = false, onScene = null 
       sound('bell');
       go();
     },
-    /** HUD와 배경을 두른 화면 */
-    frame: (body, { bg = 'shop_day', cls = '' } = {}) => h('div', { class: `play ${cls}` }, backdrop(d, bg), hud(), h('main', { class: 'play-body' }, body)),
+    /** HUD와 배경을 두른 화면. foot: 왼쪽 HUD 아래에 늘 보이는 '다음 시간대' 버튼 */
+    frame: (body, { bg = 'shop_day', cls = '', foot = null } = {}) => h('div', { class: `play ${cls}` }, backdrop(d, bg), hud(), h('main', { class: 'play-body' }, body), foot && h('footer', { class: 'foot' }, foot)),
   };
 
   function go() {
@@ -69,8 +69,8 @@ export function startGame(g, { show, save, onExit, test = false, onScene = null 
       h('div', { class: 'hud-top' },
         h('strong', {}, T.hud.day(s.day)),
         h('span', { class: left <= 7 ? 'is-close' : null }, T.hud.dday(left)),
-        h('ol', { class: 'phases', 'aria-label': T.phase[s.phase] }, PHASES.map((p) => h('li', { class: p === s.phase ? 'is-now' : null, 'aria-current': p === s.phase ? 'step' : null }, T.phase[p]))),
         button('☰', menu, { cls: 'hud-menu' })),
+      h('ol', { class: 'phases', 'aria-label': T.phase[s.phase] }, PHASES.map((p) => h('li', { class: p === s.phase ? 'is-now' : null, 'aria-current': p === s.phase ? 'step' : null }, T.phase[p]))),
       h('dl', { class: 'hud-money' },
         h('div', {}, h('dt', {}, T.hud.money), h('dd', {}, won(s.money))),
         h('div', {}, h('dt', {}, T.hud.debt), h('dd', {}, won(owed(s.debt)))),

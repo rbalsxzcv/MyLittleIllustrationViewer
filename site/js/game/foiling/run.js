@@ -6,6 +6,7 @@ import { gradeJob } from '../finish.js';
 import { createBench } from './bench.js';
 import { createTask, kindOf } from './tasks.js';
 
+const upright = matchMedia('(orientation: portrait)'); // 돌려 달라는 안내가 화면을 가리는 동안
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -82,7 +83,7 @@ export function runJob({ card, outline, steps, rng, boost = {} }, { finishes, pa
         bar.style.transform = `scaleX(${p ?? 0})`;
         status.textContent = task.label();
       };
-      // 시간은 처음 손을 댄 뒤부터 흐름. 화면을 떠나 있는 동안은 멈춤
+      // 시간은 처음 손을 댄 뒤부터 흐름. 화면을 떠나 있거나 세로로 든 동안은 멈춤
       task.onTouch = () => {
         if (running) return;
         running = true;
@@ -90,7 +91,7 @@ export function runJob({ card, outline, steps, rng, boost = {} }, { finishes, pa
         tick = setInterval(() => {
           const now = performance.now();
           if (stopped) return clearInterval(tick);
-          if (!document.hidden) left -= Math.min(0.5, (now - before) / 1000);
+          if (!document.hidden && !upright.matches) left -= Math.min(0.5, (now - before) / 1000);
           before = now;
           clock.classList.toggle('is-low', left < 8);
           showClock();

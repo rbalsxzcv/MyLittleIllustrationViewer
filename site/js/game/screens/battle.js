@@ -62,23 +62,23 @@ export function battleView(g, ui) {
     const said = b.log.map(lineOf).filter(Boolean).slice(-2);
     el.replaceChildren(
       h('header', { class: 'battle-top' }, h('b', {}, `${tour.name} · ${B.round(s.tour ? s.tour.round + 1 : tour.prizes.length - 1)}`), h('span', {}, `${B.foe} ${B.hand(foe.hand.length)} · ${B.deck(foe.deck.length)}`), button('?', help), button(B.giveUp, giveUp)),
-      row(1),
+      h('div', { class: 'battle-field' }, row(0), h('div', { class: 'battle-center' },
       h('div', { class: 'battle-mid', onclick: () => (fast = busy) }, h('strong', {}, b.active ? B.foeTurn : B.yourTurn), h('p', { 'aria-live': 'polite' }, said.map((x) => h('span', {}, x)))),
-      row(0),
-      h('div', { class: 'battle-act' },
-        h('span', { class: 'energy', 'aria-label': `${B.energy} ${me.energy}/${me.maxEnergy}` }, h('b', {}, `${B.energy} ${me.energy}`), h('span', {}, B.deck(me.deck.length))),
-        button(B.swap, () => { swap(b); picked = null; after(); }, { disabled: !myTurn || !canSwap(b) }),
-        button(B.end, foeTurn, { main: true, disabled: !myTurn })),
       h('div', { class: `pick-info ${card ? '' : 'is-empty'}` }, card ? [h('p', {}, h('b', {}, card.name), ` ${d.describe(card)}`, cant && h('em', {}, cant)), button(B.play, () => {
         const i = picked;
         picked = null;
         if (play(b, i)) after();
-      }, { main: true, disabled: !myTurn || !canPlay(b, id) })] : h('p', {}, B.pick)),
+      }, { main: true, disabled: !myTurn || !canPlay(b, id) })] : h('p', {}, B.pick))), row(1)),
+      h('div', { class: 'battle-bottom' },
       h('div', { class: 'hand' }, me.hand.map((x, i) => {
         const c = d.cards.find((y) => y.id === x);
         return h('button', { type: 'button', class: `hand-card ${i === picked ? 'is-picked' : ''} ${b.active === 0 && canPlay(b, x) ? '' : 'is-off'}`, 'aria-pressed': String(i === picked), onclick: () => { sound('tap'); picked = i === picked ? null : i; paint(); } },
           itemCard(d, { card: x, finish: finishOf(0, x) }).el, h('i', { class: 'cost' }, c.cost), h('span', {}, c.name));
-      })));
+      })),
+      h('div', { class: 'battle-act' },
+        h('span', { class: 'energy', 'aria-label': `${B.energy} ${me.energy}/${me.maxEnergy}` }, h('b', {}, `${B.energy} ${me.energy}`), h('span', {}, B.deck(me.deck.length))),
+        button(B.swap, () => { swap(b); picked = null; after(); }, { disabled: !myTurn || !canSwap(b) }),
+        button(B.end, foeTurn, { main: true, disabled: !myTurn }))));
     el.querySelector('.hand').scrollLeft = scroll;
     for (const e of b.log.slice(seen)) if (e.type === 'damage') hurt(e);
     seen = b.log.length;

@@ -2,7 +2,9 @@
 .env
 .env.*
 !.env.example
-dev/secrets/
+# 키 폴더는 안내 파일만 올림
+dev/secrets/*
+!dev/secrets/README.md
 *service-account*.json
 *credentials*.json
 *-key.json

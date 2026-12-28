@@ -64,7 +64,7 @@ export function nightView(g, ui) {
       return h('label', {}, input, h('span', {}, i ? l.name : d.rarityOf(l.key).name));
     })));
     paint();
-    const close = openSheet(cardOf(d, item.card).name, h('div', { class: 'design' }, h('div', { class: 'zoom-card' }, view.el), info, rows, go));
+    const close = openSheet(cardOf(d, item.card).name, h('div', { class: 'design' }, h('div', { class: 'zoom-card' }, view.el), h('div', { class: 'design-side' }, info, rows, go)));
   }
 
   const jobs = s.jobs.map((j) => {
@@ -76,10 +76,9 @@ export function nightView(g, ui) {
     h('section', { class: 'night-head' }, h('h2', {}, N.title), h('p', {}, slots > 0 ? N.slots(s.foilsTonight, slots) : N.tired)),
     h('h3', {}, N.jobs), jobs.length ? h('ul', { class: 'jobs' }, jobs) : h('p', {}, N.none),
     own.length ? [h('h3', {}, N.own), h('p', {}, N.ownHint), h('ul', { class: 'cards' }, own.map((x) => h('li', {}, h('button', { type: 'button', class: 'card-btn', disabled: left <= 0, onclick: () => design(x) }, itemCard(d, x).el, h('b', {}, cardOf(d, x.card).name), h('span', {}, won(valueOf(s, d, x)))))))] : null,
-    h('footer', { class: 'foot' }, button(N.sleep, async () => {
+  ].flat(), { bg: 'shop_night', cls: 'is-night', foot: button(N.sleep, async () => {
       const due = s.jobs.filter((j) => j.due <= s.day);
       if (due.length && left > 0 && !(await ask(`${N.dueLeft(0)}: ${due.map((j) => cardOf(d, j.card).name).join(', ')}`, N.sleep, T.settle.confirmNo))) return;
       ui.next();
-    }, { main: true })),
-  ].flat(), { bg: 'shop_night', cls: 'is-night' });
+    }, { main: true }) });
 }

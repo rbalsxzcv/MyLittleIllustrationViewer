@@ -36,14 +36,17 @@ export function scenesTab(root, { select }) {
     }
     return h('span', { class: 'scene-thumb is-person' }, Object.keys(MOODS).map((m) => {
       d.scenes.characters = [{ ...x, images: x.images && Object.fromEntries(Object.entries(x.images).map(([k, f]) => [k, `/ws/scenes/${f}`])) }];
-      return h('img', { src: characterArt(d, x.id, m), alt: MOODS[m], title: `${MOODS[m]}${x.images?.[m] ? '' : ' (임시 그림)'}` });
+      return h('img', { src: characterArt(d, x.id, m), alt: MOODS[m], title: `${MOODS[m]}${x.images?.[m] ? '' : ' (그림 없음)'}` });
     }));
   }
 
   function paint() {
     const inputs = { name: h('input', { maxlength: 40 }), main: h('textarea', { rows: 4, placeholder: kind === 'background' ? '장소, 시간대, 놓인 물건. 사람은 그리지 않아요' : '외형, 의상, 표정. 허리 위로 정면을 그려요' }), mood: h('textarea', { rows: 2, placeholder: '조명, 색감' }) };
     const now = items().find((x) => x.id === target);
-    if (now) inputs.name.value = now.name;
+    if (now) {
+      inputs.name.value = now.name;
+      inputs.main.value = now.conti ?? '';
+    }
     const getInput = () => {
       const main = inputs.main.value.trim();
       const name = inputs.name.value.trim();
@@ -58,9 +61,9 @@ export function scenesTab(root, { select }) {
     const newName = h('input', { placeholder: '이름', class: 'small-input' });
     left.replaceChildren(
       h('section', { class: 'card' }, h('div', { class: 'row' }, Object.entries(KIND).map(([k, v]) => h('button', { class: ['btn', k === kind && 'primary'], onclick: () => { kind = k; target = null; right.replaceChildren(h('div', { class: 'empty' }, '그림을 그리면 여기에서 검토해요.')); paint(); jobs(); } }, v))),
-        h('div', { class: 'scene-list' }, items().map((x) => h('button', { class: ['scene-row', x.id === target && 'active'], onclick: () => ((target = x.id), paint()) }, sceneThumb(x), h('span', {}, h('b', {}, x.name), h('span', { class: 'muted small' }, x.image || x.images ? '그림 연결됨' : '임시 그림'))))),
+        h('div', { class: 'scene-list' }, items().map((x) => h('button', { class: ['scene-row', x.id === target && 'active'], onclick: () => ((target = x.id), paint()) }, sceneThumb(x), h('span', {}, h('b', {}, x.name), h('span', { class: 'muted small' }, x.image || x.images ? '그림 연결됨' : '그림 없음'))))),
         h('div', { class: 'row wrap' }, newId, newName, h('button', { class: 'btn small', onclick: async () => { if (await tryApi(() => api.put('/api/game/scenes', { kind, id: newId.value.trim(), name: newName.value }))) { target = newId.value.trim(); refresh(); } } }, `${KIND[kind]} 추가`))),
-      h('section', { class: 'card' }, h('h2', {}, `${KIND[kind]} 그리기`), field('이름', inputs.name), field('설명', inputs.main), field('분위기', inputs.mood), step.el),
+      h('section', { class: 'card' }, h('h2', {}, `${KIND[kind]} 그리기`), field('이름', inputs.name), field('설명', inputs.main), now && h('button', { class: 'btn small', onclick: async () => { if (await tryApi(() => api.put('/api/game/scenes', { kind, id: now.id, name: inputs.name.value, conti: inputs.main.value }))) { toast('이름과 설명을 저장했어요', 'success'); refresh(); } } }, '이름과 설명 저장'), field('분위기', inputs.mood), step.el),
       h('section', { class: 'card' }, h('h2', {}, '작업 기록'), jobBox));
   }
   root.append(h('div', { class: 'two-col' }, left, h('div', { class: 'col-right' }, right)));

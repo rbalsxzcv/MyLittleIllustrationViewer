@@ -27,7 +27,7 @@ export function dayView(g, ui) {
   };
   if (!c) {
     const sold = s.books.filter((b) => b.kind === 'packs').reduce((n, b) => n + b.amount, 0);
-    return ui.frame([h('div', { class: 'counter is-empty' }, h('section', { class: 'panel' }, h('p', {}, talk.done), h('p', {}, h('b', {}, `${T.settle.kinds.packs} ${won(sold)}`)))), h('footer', { class: 'foot' }, button(talk.close, ui.next, { main: true }))]);
+    return ui.frame([h('div', { class: 'counter is-empty' }, h('section', { class: 'panel' }, h('p', {}, talk.done), h('p', {}, h('b', {}, `${T.settle.kinds.packs} ${won(sold)}`))))], { foot: button(talk.close, ui.next, { main: true }) });
   }
 
   /** 평범한 손님은 한꺼번에. 고를 일이 있는 손님이 나오면 멈춤 */
@@ -96,7 +96,7 @@ export function dayView(g, ui) {
   const rest = s.customers.length - s.at;
   return ui.frame([
     h('div', { class: 'counter' },
-      h('img', { class: 'customer', src: customerArt(c.look, { spy: c.undercover, hidden: c.kind === 'foil' && !c.undercover }), alt: '' }),
+      h('img', { class: 'customer', src: customerArt(d, c.look, { spy: c.undercover, hidden: c.kind === 'foil' && !c.undercover }), alt: '' }),
       h('div', { class: 'counter-top' }, h('span', {}, talk.left(rest)), ORDINARY.includes(c.kind) && button(talk.skip, skip))),
     h('section', { class: 'bubble' }, h('p', { 'aria-live': 'polite' }, words), extra, h('div', { class: 'row' }, actions)),
   ], { cls: 'is-counter' });

@@ -167,7 +167,7 @@ export function settingsTab(root, { onSaved } = {}) {
         { class: 'card' },
         h('h2', {}, '프롬프트 작성'),
         h('label', { class: 'inline' }, aiPrompt, ' LLM이 콘티를 영어 프롬프트로 바꿔요 (끄면 입력한 글 + 기본 태그를 그대로 써요)'),
-        h('p', { class: 'muted small' }, 'LLM은 Vertex AI 키(dev/.env)로 동작해요. 키는 이 화면에 넣지 않아요.'),
+        h('p', { class: 'muted small' }, state.status.ai.keyProblem || 'dev/secrets 폴더의 Vertex AI 키로 동작해요. 키는 GitHub에 올라가지 않아요.'),
         h('p', { class: 'muted small' }, '모든 카드 뒤에 붙는 공통 스타일은 dev/style_card.txt 파일에서 고쳐요.'),
         h('h2', { style: { marginTop: '18px' } }, '하이레스 다듬기'),
         h('p', { class: 'muted small' }, '고른 시도의 원본을 키운 뒤 짧게 한 번 더 그려요.'),

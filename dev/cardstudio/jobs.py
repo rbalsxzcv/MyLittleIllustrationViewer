@@ -28,10 +28,11 @@ def save(job):
     store.write_json(job_dir(job["id"]) / "job.json", job)
 
 
-def create(inp, kind="card"):
+def create(inp, kind="card", asset=None):
+    """asset: 일괄 생성으로 그린 그림이 연결될 곳 (assets.py의 key)"""
     if kind not in KINDS:
         raise ValueError("알 수 없는 작업 종류예요")
-    job = {"id": f"{kind}-{stamp()}-{secrets.token_hex(2)}", "kind": kind, "createdAt": now_iso(), "input": inp, "attempts": [], "status": "open", "approved": None}
+    job = {"id": f"{kind}-{stamp()}-{secrets.token_hex(2)}", "kind": kind, "createdAt": now_iso(), "input": inp, "attempts": [], "status": "open", "approved": None, **({"asset": asset} if asset else {})}
     save(job)
     return job
 
@@ -82,6 +83,22 @@ def mark_approved(job, n, card_id):
 
 def kind_of(job):
     return job.get("kind", "card")
+
+
+def open_by_asset():
+    """에셋 key → 승인을 기다리는 가장 새 작업 {id, attempt, thumb}"""
+    out = {}
+    for d in sorted(p for p in config.HISTORY.iterdir() if p.is_dir()) if config.HISTORY.exists() else []:
+        try:
+            job = store.read_json(d / "job.json")
+        except (store.JsonError, OSError):
+            continue
+        if job and job.get("asset") and job["attempts"]:
+            last = job["attempts"][-1]
+            row = {"id": job["id"], "attempt": last["n"], "thumb": last["original"], "at": job["createdAt"]}
+            if job["asset"] not in out or out[job["asset"]]["at"] <= row["at"]:
+                out[job["asset"]] = {**row, "open": job["status"] == "open"}
+    return {k: v for k, v in out.items() if v["open"]}
 
 
 def list_jobs(limit=30, kind="card"):
