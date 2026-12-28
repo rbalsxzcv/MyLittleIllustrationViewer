@@ -1,78 +1,124 @@
 {
- "backgrounds": [
-  {
-   "id": "shop_day",
-   "name": "낮의 가게"
-  },
-  {
-   "id": "shop_night",
-   "name": "밤의 작업대"
-  },
-  {
-   "id": "street",
-   "name": "가게 앞 골목"
-  },
-  {
-   "id": "hall",
-   "name": "대회장"
-  }
- ],
- "characters": [
-  {
-   "id": "loan_shark",
-   "name": "마 부장"
-  },
-  {
-   "id": "regular",
-   "name": "단골 오복"
-  },
-  {
-   "id": "client",
-   "name": "모자 쓴 손님"
-  },
-  {
-   "id": "inspector",
-   "name": "감별관 서린"
-  },
-  {
-   "id": "rival",
-   "name": "옆 동네 사장"
-  },
-  {
-   "id": "me",
-   "name": "나"
-  },
-  {
-   "id": "customer_1",
-   "name": "손님 1"
-  },
-  {
-   "id": "customer_2",
-   "name": "손님 2"
-  },
-  {
-   "id": "customer_3",
-   "name": "손님 3"
-  },
-  {
-   "id": "customer_4",
-   "name": "손님 4"
-  },
-  {
-   "id": "customer_5",
-   "name": "손님 5"
-  },
-  {
-   "id": "customer_6",
-   "name": "손님 6"
-  },
-  {
-   "id": "customer_spy",
-   "name": "수첩 든 손님"
-  },
-  {
-   "id": "narrator",
-   "name": ""
-  }
- ]
+  "backgrounds": [
+    {
+      "id": "shop_day",
+      "name": "낮의 가게",
+      "image": "img/game/scenes/shop_day.webp?v=544299fa3e"
+    },
+    {
+      "id": "shop_night",
+      "name": "밤의 작업대",
+      "image": "img/game/scenes/shop_night.webp?v=fbd55e115d"
+    },
+    {
+      "id": "street",
+      "name": "가게 앞 골목",
+      "image": "img/game/scenes/street.webp?v=8455855d71"
+    },
+    {
+      "id": "hall",
+      "name": "대회장",
+      "image": "img/game/scenes/hall.webp?v=1ffea4b838"
+    }
+  ],
+  "characters": [
+    {
+      "id": "loan_shark",
+      "name": "마 부장",
+      "images": {
+        "normal": "img/game/scenes/loan_shark-normal.webp?v=7dab8ee658",
+        "smile": "img/game/scenes/loan_shark-smile.webp?v=0784530afa"
+      }
+    },
+    {
+      "id": "regular",
+      "name": "단골 오복",
+      "images": {
+        "normal": "img/game/scenes/regular-normal.webp?v=8a46cdc49b"
+      }
+    },
+    {
+      "id": "client",
+      "name": "모자 쓴 손님",
+      "images": {
+        "normal": "img/game/scenes/client-normal.webp?v=e728c39c50",
+        "smile": "img/game/scenes/client-smile.webp?v=7dce5537c4",
+        "angry": "img/game/scenes/client-angry.webp?v=b422f82b2a"
+      }
+    },
+    {
+      "id": "inspector",
+      "name": "감별관 서린",
+      "images": {
+        "normal": "img/game/scenes/inspector-normal.webp?v=90e5ab163a"
+      }
+    },
+    {
+      "id": "rival",
+      "name": "옆 동네 사장",
+      "images": {
+        "normal": "img/game/scenes/rival-normal.webp?v=7cb2f418fb"
+      }
+    },
+    {
+      "id": "me",
+      "name": "나",
+      "images": {
+        "normal": "img/game/scenes/me-normal.webp?v=90088ab6ad"
+      }
+    },
+    {
+      "id": "customer_1",
+      "name": "손님 1",
+      "images": {
+        "normal": "img/game/scenes/customer_1-normal.webp?v=1409776b48"
+      }
+    },
+    {
+      "id": "customer_2",
+      "name": "손님 2",
+      "images": {
+        "normal": "img/game/scenes/customer_2-normal.webp?v=46ac0c677b"
+      }
+    },
+    {
+      "id": "customer_3",
+      "name": "손님 3",
+      "images": {
+        "normal": "img/game/scenes/customer_3-normal.webp?v=3155c3800b"
+      }
+    },
+    {
+      "id": "customer_4",
+      "name": "손님 4",
+      "images": {
+        "normal": "img/game/scenes/customer_4-normal.webp?v=e9c61abeee"
+      }
+    },
+    {
+      "id": "customer_5",
+      "name": "손님 5",
+      "images": {
+        "normal": "img/game/scenes/customer_5-normal.webp?v=5ec49fe066"
+      }
+    },
+    {
+      "id": "customer_6",
+      "name": "손님 6",
+      "images": {
+        "normal": "img/game/scenes/customer_6-normal.webp?v=7d8fa703f8"
+      }
+    },
+    {
+      "id": "customer_spy",
+      "name": "수첩 든 손님",
+      "images": {
+        "normal": "img/game/scenes/customer_spy-normal.webp?v=630a723479"
+      }
+    },
+    {
+      "id": "narrator",
+      "name": ""
+    }
+  ]
 }
