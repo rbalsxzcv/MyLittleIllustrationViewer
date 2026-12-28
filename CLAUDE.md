@@ -40,12 +40,18 @@ cd dev
 `TG_DATA_DIR`은 작업물만 옮기고 `site/`는 그대로이므로, 내보내기까지 시험할 때는 프로젝트를 복사해서 실행.
 
 ## 게임 (야간 포일)
-- 화면은 `site/game.html` + `site/js/game/` + `site/css/game.css`. 데이터는 `site/data/game/`에만 (`cards.json`에 섞지 않음)
+- 화면은 `site/game.html` + `site/js/game/` + `site/css/game.css`(작업대), `shop.css`(나머지). 데이터는 `site/data/game/`에만 (`cards.json`에 섞지 않음)
 - 규칙은 화면과 나눈 순수 함수로, 난수는 `rng.js`의 시드 난수만. `foiling/score.js`, `bubbles.js`, `guides.js`, `finish.js`는 DOM을 쓰지 않음
 - 마감 단계, 작업 순서, 판정 수치는 `finishes.json`에. JS에 레어도 이름과 수치를 쓰지 않음
 - 화면 문구는 `text.js`에만. 제목은 `TITLE` 하나
 - 추가 마감의 모양은 `css/finish.css`. `setFinish`를 부르지 않은 카드는 감상 화면과 똑같아야 함
 - 입체는 인물 마스크와 `outlines.json` 항목이 모두 있는 카드만. 포일의 인물 마스크도 같은 만큼 움직여야 함
 - 문지르기로는 통과할 수 없어야 함 (`foiling.test.mjs`가 모든 길에서 검사). 길을 추가하면 테스트도 통과하는지 확인
+- 원본은 `dev/game/`(설정, 카드, 장면, 이벤트). `site/data/game/`의 `settings, cards, scenes, events.json`은 내보내기로만 바꿈 (둘이 다르면 `test_game`이 실패). `balance, finishes, patterns.json`은 site가 원본
+- 규칙은 `js/game/rules/`(하루, 빚, 의뢰, 경매, 이벤트)와 `js/game/battle/`. 화면(`screens/`)은 규칙 함수를 부른 뒤 `ui.commit()`으로 저장. 저장 형식을 바꾸면 `VERSION`과 `migrate`도 고침
+- 빚 계산은 `rules/debt.js` 한 곳. 금액과 날짜를 코드, 문구, 대사에 직접 쓰지 않음 (대사는 `{debt}` 같은 자리 표시)
+- 이벤트 효과나 카드 효과 종류를 늘리면 `gamedata.py`의 `EFFECTS`, `OPS`도 함께 (`test_game`이 비교)
+- 이벤트 id는 재사용하지 않음. 콘티와 작성자 메모는 site에 넣지 않음 (`check_site`가 검사)
+- AI는 `blindCopy`로만 셈함. 카드나 AI를 고치면 `battle_sim.mjs 1000`으로 직업 승률 45~55% 확인
 - 정한 것은 `docs/DECISIONS.md`, 용어는 `docs/GLOSSARY.md`, 출처는 `docs/CREDITS.md`에 기록
 - JS 테스트 (Node 22.7 이상): `node --test "dev/tests/js/*.test.mjs"`

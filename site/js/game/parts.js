@@ -5,6 +5,7 @@ import { h } from './dom.js';
 import { T } from './text.js';
 import { options, setOption } from './options.js';
 import { valueOf, genuineCombo, cardOf } from './rules/value.js';
+import { goLive } from './live.js';
 import { play as sound } from './sound.js';
 
 export const won = T.won;
@@ -21,7 +22,7 @@ export function itemCard(d, item, { live = false, thumb = !live } = {}) {
   const c = createCard({ ...art, art: thumb ? art.thumb : art.art }, d.rarityOf(item.finish.foil), { lazy: thumb });
   c.setFinish(item.finish);
   if (live) {
-    c.el.toggleAttribute('data-live', !options.calm);
+    goLive(c.el);
     attachPointer(c.el, new Tilt(c.el));
   }
   return c;

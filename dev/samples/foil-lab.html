@@ -19,8 +19,9 @@
   <label><input type="checkbox" id="mask" checked> 마스크 사용</label>
   <label>글자 <select id="text"><option value="none">그대로</option><option value="foil">포일</option><option value="particle">반짝이</option></select></label>
   <label><input type="checkbox" id="depth"> 입체 (마스크 있을 때만)</label>
-  <label>이펙트 <select disabled><option>4단계에서 추가</option></select></label>
-  <label>뒷면 <select disabled><option>4단계에서 추가</option></select></label>
+  <label>이펙트 <select id="effect"><option value="none">그대로</option><option value="soft">은은하게</option><option value="strong">강하게</option></select></label>
+  <label>뒷면 <select id="back"><option value="plain">그대로</option><option value="pattern">무늬</option><option value="holo">홀로</option></select></label>
+  <label><input type="checkbox" id="flip"> 뒷면 보기</label>
   <label><input type="checkbox" id="all" checked> 함께 기울이기</label>
   <span>카드 위에서 마우스를 움직이거나 드래그해 보세요</span>
 </div>
@@ -50,10 +51,13 @@
   });
   const update = () => cards.forEach((c) => {
     c.setCard(info());
-    c.setFinish({ text: $('text').value, depth: $('depth').checked });
+    c.setFinish({ text: $('text').value, depth: $('depth').checked, effect: $('effect').value, back: $('back').value });
+    c.showBack($('flip').checked);
   });
-  for (const id of ['art', 'mask', 'text', 'depth']) $(id).onchange = update;
+  for (const id of ['art', 'mask', 'text', 'depth', 'effect', 'back', 'flip']) $(id).onchange = update;
   if (q.get('text')) $('text').value = q.get('text');
+  for (const id of ['effect', 'back']) if (q.get(id)) $(id).value = q.get(id);
+  if (q.get('flip') === '1') $('flip').checked = true;
   if (q.get('depth') === '1') $('depth').checked = true;
   update();
   window.lab = { shared, cards };

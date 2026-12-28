@@ -4,6 +4,7 @@ import { Tilt, attachPointer } from '../tilt.js';
 import { h } from './dom.js';
 import { T } from './text.js';
 import { options } from './options.js';
+import { goLive } from './live.js';
 import { createRng } from './rng.js';
 import { normalizeFinish, planJob, canDepth } from './finish.js';
 import { runJob } from './foiling/run.js';
@@ -48,7 +49,7 @@ export function openPractice(d, show, onExit) {
     const depthOk = canDepth(card, outlines[card.id]);
     if (!depthOk) order.to.depth = false;
     const view = createCard(info(card), rarityOf(order.to.foil));
-    view.el.toggleAttribute('data-live', !options.calm);
+    goLive(view.el);
     const tilt = new Tilt(view.el);
     const detach = attachPointer(view.el, tilt);
     const route = h('ol', { class: 'route' });

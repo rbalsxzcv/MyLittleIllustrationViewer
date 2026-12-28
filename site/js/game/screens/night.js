@@ -49,8 +49,8 @@ export function nightView(g, ui) {
     const info = h('p', { class: 'design-info' });
     const go = button(N.work, () => (close(), work({ item, to })), { main: true });
     const paint = () => {
-      const after = { ...item, finish: to, genuine: false, quality: 1 };
       const steps = planJob(item.finish, to, d.finishes);
+      const after = steps.length ? { ...item, finish: to, genuine: false, quality: 1 } : item;
       view.setRarity(d.rarityOf(to.foil));
       view.setFinish(to);
       const combo = genuineCombo(d, to);

@@ -29,7 +29,7 @@ Copy-Item .env.example .env
 2. `.venv\Scripts\python -m pip install -r requirements-rmbg.txt`
 3. [RMBG-2.0 페이지](https://huggingface.co/briaai/RMBG-2.0)에서 라이선스에 동의하고, 토큰을 `dev/.env`의 `HF_TOKEN`에 넣어요.
 
-> **BRIA RMBG 모델은 비상업 라이선스예요.** 상업적으로 쓰려면 BRIA와 별도 계약이 필요해요. 그림 모델과 LoRA의 라이선스도 각 배포처에서 확인하세요.
+> **BRIA RMBG 모델은 비상업 라이선스예요.** 상업적으로 쓰려면 BRIA와 별도 계약이 필요해요. 대신 쓸 만한 모델은 `docs/CREDITS.md`에 있어요. 그림 모델과 LoRA의 라이선스도 각 배포처에서 확인하세요.
 
 ## 2. 실행
 
@@ -109,9 +109,30 @@ LLM과 ComfyUI 없이 흐름만 연습하려면 먼저 `$env:TG_MOCK=1`을 실�
 
 샘플 그림으로 모든 포일을 보려면 프로젝트 폴더에서 `dev\.venv\Scripts\python -m http.server 8123 --bind 127.0.0.1`을 실행하고 http://127.0.0.1:8123/dev/samples/foil-lab.html 을 열어요.
 
-## 7. 게임 (만드는 중)
+## 7. 게임 "야간 포일"
 
-개발자 툴을 켠 상태에서 http://127.0.0.1:5051/site/game.html 을 열어요. 지금은 포일 작업 시험판이에요. 주소 뒤에 `?seed=5`처럼 붙이면 매번 같은 판이 나와요.
+개발자 툴을 켠 상태에서 http://127.0.0.1:5051/site/game.html 을 열어요. 낮에는 카드 가게, 밤에는 몰래 포일 작업을 하면서 만기 전에 빚을 모두 갚는 게임이에요. 주소 뒤에 `?seed=5`처럼 붙이면 매번 같은 판이 나와요.
+
+| 탭 | 하는 일 |
+|---|---|
+| 게임 설정 | 원금, 만기, 이자. 저장하기 전에 예상 금액을 보고 시험 플레이할 수 있어요 |
+| 게임 카드 | 능력치와 가격, 그림 연결. 콘티로 그림을 만들어 승인하면 카드에 이어져요 |
+| 이벤트 | 대사와 선택지. 게임 화면으로 미리 보고, 문제가 없을 때만 공개할 수 있어요 |
+| 배경 · 인물 | 장면에 쓰는 그림. 승인하면 바로 연결돼요 |
+
+고친 내용은 **배포 탭에서 내보내야** 게임에 들어가요. 원본은 `dev/game/`에 있고 배포 탭의 커밋에는 들어가지 않으니 따로 커밋해 주세요.
+
+```powershell
+git add dev/game
+git commit -m "게임 데이터 수정"
+```
+
+수치를 바꾼 뒤에는 전략 봇과 대결 시험으로 균형을 확인해요 (Node.js 필요).
+
+```powershell
+node dev/tools/strategy_bots.mjs 60
+node dev/tools/battle_sim.mjs 1000 3
+```
 
 임시 카드 그림과 윤곽선은 프로젝트 폴더에서 `dev\.venv\Scripts\python dev/tools/make_placeholders.py`로 다시 만들어요. 내보내기를 하면 공개 카드의 윤곽선도 `site/data/game/outlines.json`에 만들어져요.
 

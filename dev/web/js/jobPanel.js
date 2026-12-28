@@ -56,7 +56,7 @@ export function jobPanel(job, { onApproved, onChange, scene = null }) {
         h('label', { class: 'field' }, '연결할 곳', sel(scene.items.map((x) => [x.id, x.name]), target, (v) => (target = v))),
         current.kind === 'character' && h('label', { class: 'field' }, '표정', sel(Object.entries(scene.moods), mood, (v) => (mood = v))),
         h('button', { class: 'btn primary', onclick: () => approve(a.n) }, `시도 #${a.n} 승인하고 연결`), rejectBtn, redo,
-        current.kind === 'character' && h('p', { class: 'muted small' }, '승인할 때 배경을 지워요. 지금 쓰는 배경 제거 모델(BRIA RMBG)은 비상업 라이선스예요.')));
+        current.kind === 'character' && h('p', { class: 'muted small' }, `승인할 때 배경을 지워요 (${state.status.rmbg.model}).${/briaai/i.test(state.status.rmbg.model) ? ' 이 모델은 비상업 라이선스예요.' : ''}`)));
     }
     const art = url(`card/${a.n}`);
     const maskUrl = a.mask?.file ? `/history/${current.id}/${a.mask.file}` : null;

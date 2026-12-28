@@ -4,6 +4,7 @@ import { Tilt, attachPointer, MotionSensor, reducedMotion } from '../tilt.js';
 import { h } from './dom.js';
 import { T } from './text.js';
 import { options } from './options.js';
+import { goLive } from './live.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -38,7 +39,7 @@ export function resultView({ card, outcome, rarityOf, note: money = null, onAgai
   };
   wear(to);
   if (failed) view.el.querySelector('.fc-face').append(scar(wrinkles));
-  view.el.toggleAttribute('data-live', !options.calm);
+  goLive(view.el);
   const tilt = new Tilt(view.el);
   const sparks = h('div', { class: 'sparks', 'aria-hidden': 'true' });
   const holder = h('div', { class: 'result-card' }, sparks, view.el);
