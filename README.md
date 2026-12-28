@@ -109,12 +109,22 @@ LLM과 ComfyUI 없이 흐름만 연습하려면 먼저 `$env:TG_MOCK=1`을 실�
 
 샘플 그림으로 모든 포일을 보려면 프로젝트 폴더에서 `dev\.venv\Scripts\python -m http.server 8123 --bind 127.0.0.1`을 실행하고 http://127.0.0.1:8123/dev/samples/foil-lab.html 을 열어요.
 
-## 7. 테스트
+## 7. 게임 (만드는 중)
+
+개발자 툴을 켠 상태에서 http://127.0.0.1:5051/site/game.html 을 열어요. 지금은 포일 작업 시험판이에요. 주소 뒤에 `?seed=5`처럼 붙이면 매번 같은 판이 나와요.
+
+임시 카드 그림과 윤곽선은 프로젝트 폴더에서 `dev\.venv\Scripts\python dev/tools/make_placeholders.py`로 다시 만들어요. 내보내기를 하면 공개 카드의 윤곽선도 `site/data/game/outlines.json`에 만들어져요.
+
+## 8. 테스트
 
 ```powershell
 cd dev
 .venv\Scripts\python -m unittest discover -s tests -t .
+cd ..
+node --test "dev/tests/js/*.test.mjs"
 ```
+
+아래 줄은 [Node.js](https://nodejs.org/) 22.7 이상이 필요해요.
 
 ## 문제 해결
 - **LLM 설정 없음**이라고 나와요: `dev/.env`의 프로젝트 ID와 키 파일 경로를 확인하고 서버를 다시 켜요.

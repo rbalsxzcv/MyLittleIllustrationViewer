@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>포일 확인판</title>
 <link rel="stylesheet" href="../../site/css/card.css">
+<link rel="stylesheet" href="../../site/css/finish.css">
 <style>
   body { margin: 0; padding: 18px 24px 40px; background: #26243a; color: #e9e6f5; font: 14px/1.5 "Malgun Gothic", system-ui, sans-serif; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-bottom: 20px; }
@@ -16,6 +17,10 @@
 <div class="bar">
   <label>그림 <select id="art"><option value="knight">마스크 있음 (기사)</option><option value="duelist">마스크 없음 (결투가)</option><option value="sunset">인물 없음 (노을)</option></select></label>
   <label><input type="checkbox" id="mask" checked> 마스크 사용</label>
+  <label>글자 <select id="text"><option value="none">그대로</option><option value="foil">포일</option><option value="particle">반짝이</option></select></label>
+  <label><input type="checkbox" id="depth"> 입체 (마스크 있을 때만)</label>
+  <label>이펙트 <select disabled><option>4단계에서 추가</option></select></label>
+  <label>뒷면 <select disabled><option>4단계에서 추가</option></select></label>
   <label><input type="checkbox" id="all" checked> 함께 기울이기</label>
   <span>카드 위에서 마우스를 움직이거나 드래그해 보세요</span>
 </div>
@@ -43,8 +48,14 @@
     grid.append(fig);
     return c;
   });
-  const update = () => cards.forEach((c) => c.setCard(info()));
-  $('art').onchange = $('mask').onchange = update;
+  const update = () => cards.forEach((c) => {
+    c.setCard(info());
+    c.setFinish({ text: $('text').value, depth: $('depth').checked });
+  });
+  for (const id of ['art', 'mask', 'text', 'depth']) $(id).onchange = update;
+  if (q.get('text')) $('text').value = q.get('text');
+  if (q.get('depth') === '1') $('depth').checked = true;
+  update();
   window.lab = { shared, cards };
 </script>
 </body>

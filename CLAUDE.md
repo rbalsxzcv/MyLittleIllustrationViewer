@@ -38,3 +38,14 @@ cd dev
 ```
 `tests/base.py`가 작업물과 site를 임시 폴더로 돌림. 화면을 바꾸면 `TG_MOCK=1`로 콘티 → 거절 → 승인 → 내보내기 → 감상까지 브라우저로 확인하고, `site/`는 하위 경로 정적 서버로도 확인.
 `TG_DATA_DIR`은 작업물만 옮기고 `site/`는 그대로이므로, 내보내기까지 시험할 때는 프로젝트를 복사해서 실행.
+
+## 게임 (야간 포일)
+- 화면은 `site/game.html` + `site/js/game/` + `site/css/game.css`. 데이터는 `site/data/game/`에만 (`cards.json`에 섞지 않음)
+- 규칙은 화면과 나눈 순수 함수로, 난수는 `rng.js`의 시드 난수만. `foiling/score.js`, `bubbles.js`, `guides.js`, `finish.js`는 DOM을 쓰지 않음
+- 마감 단계, 작업 순서, 판정 수치는 `finishes.json`에. JS에 레어도 이름과 수치를 쓰지 않음
+- 화면 문구는 `text.js`에만. 제목은 `TITLE` 하나
+- 추가 마감의 모양은 `css/finish.css`. `setFinish`를 부르지 않은 카드는 감상 화면과 똑같아야 함
+- 입체는 인물 마스크와 `outlines.json` 항목이 모두 있는 카드만. 포일의 인물 마스크도 같은 만큼 움직여야 함
+- 문지르기로는 통과할 수 없어야 함 (`foiling.test.mjs`가 모든 길에서 검사). 길을 추가하면 테스트도 통과하는지 확인
+- 정한 것은 `docs/DECISIONS.md`, 용어는 `docs/GLOSSARY.md`, 출처는 `docs/CREDITS.md`에 기록
+- JS 테스트 (Node 22.7 이상): `node --test "dev/tests/js/*.test.mjs"`

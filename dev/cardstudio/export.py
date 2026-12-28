@@ -6,7 +6,7 @@ import hashlib
 import shutil
 import sys
 
-from . import cards, config, images, store
+from . import cards, config, outline, store
 
 sys.path.insert(0, str(config.DEV / "tools"))
 import check_site  # noqa: E402
@@ -46,6 +46,18 @@ def plan():
     }
 
 
+def _write_outlines(entries):
+    """게임의 윤곽 자르기 길. 카드가 아닌 항목(임시 그림)은 그대로 둠"""
+    path = config.SITE / "data" / "game" / "outlines.json"
+    old = store.read_json(path, {}) or {}
+    out = {k: v for k, v in old.items() if not store.CARD_ID_RE.match(k)}
+    for e in entries:
+        if "mask" in e and (found := outline.trace_file(cards.folder(e["id"]) / "mask.webp")):
+            out[e["id"]] = found
+    path.parent.mkdir(parents=True, exist_ok=True)
+    store.write_json(path, out)
+
+
 def run():
     before = plan()
     entries = [public_entry(c) for c in cards.read_all() if c.get("public")]
@@ -65,5 +77,6 @@ def run():
             if d.is_dir() and store.CARD_ID_RE.match(d.name) and d.name not in keep:
                 shutil.rmtree(d)  # 작업 공간에 원본이 있거나 휴지통에 있음 (site는 복사본)
     store.write_json(config.SITE / "data" / "cards.json", {"cards": entries})
+    _write_outlines(entries)
     stamp.stamp(config.SITE)
     return {**before, "problems": check_site.check(config.SITE)}

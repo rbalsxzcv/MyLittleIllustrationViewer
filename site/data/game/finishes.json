@@ -1,0 +1,42 @@
+{
+  "axes": [
+    { "key": "foil", "name": "포일", "default": "normal", "levels": [
+      { "key": "holo", "tasks": [{ "type": "align" }, { "type": "bubble" }] },
+      { "key": "reverse", "tasks": [{ "type": "trace", "guide": "border" }, { "type": "bubble" }] },
+      { "key": "fullart", "tasks": [{ "type": "align" }, { "type": "bubble" }] },
+      { "key": "illust", "tasks": [{ "type": "align" }, { "type": "trace", "guide": "pattern", "patterns": ["star", "wave", "crack", "grid"] }] },
+      { "key": "special", "tasks": [{ "type": "align" }, { "type": "trace", "guide": "pattern", "patterns": ["contour"] }, { "type": "bubble" }] },
+      { "key": "rainbow", "tasks": [{ "type": "align", "repeat": 2 }, { "type": "bubble" }] },
+      { "key": "gold", "tasks": [{ "type": "align" }, { "type": "trace", "guide": "border" }, { "type": "bubble" }] }
+    ] },
+    { "key": "text", "name": "글자", "default": "none", "levels": [
+      { "key": "none", "name": "그대로", "tasks": [] },
+      { "key": "foil", "name": "글자 포일", "tasks": [{ "type": "trace", "guide": "letters", "of": "name" }] },
+      { "key": "particle", "name": "글자 반짝이", "tasks": [{ "type": "trace", "guide": "letters", "of": "name" }, { "type": "trace", "guide": "letters", "of": "mark" }] }
+    ] },
+    { "key": "effect", "name": "이펙트", "default": "none", "levels": [] },
+    { "key": "depth", "name": "입체", "default": false, "levels": [
+      { "key": false, "name": "그대로", "tasks": [] },
+      { "key": true, "name": "인물 띄우기", "tasks": [{ "type": "cut" }] }
+    ] },
+    { "key": "back", "name": "뒷면", "default": "plain", "levels": [] }
+  ],
+  "tasks": {
+    "align": { "seconds": 30, "move": 3, "turn": 3, "startMove": [14, 22], "startTurn": [7, 15] },
+    "trace": { "seconds": 45, "tolerance": 3.2, "inset": 9 },
+    "letters": { "seconds": 45, "tolerance": 0.17, "maxChars": 4 },
+    "bubble": { "seconds": 40, "reach": 9, "limit": 230, "full": { "count": 11, "minR": 3, "maxR": 7 }, "frame": { "count": 12, "minR": 2, "maxR": 3.6 } },
+    "cut": { "seconds": 45, "tolerance": 3.4, "rope": 3 }
+  },
+  "grades": { "perfect": 90, "pass": 60, "floor": 40 },
+  "lens": 1.9,
+  "assist": { "tolerance": 1.6 },
+  "practice": [
+    { "key": "align", "to": { "foil": "holo" }, "task": { "type": "align" } },
+    { "key": "bubble", "to": { "foil": "special" }, "task": { "type": "bubble" } },
+    { "key": "cut", "to": { "foil": "holo", "depth": true }, "from": { "foil": "holo" }, "task": { "type": "cut" } },
+    { "key": "pattern", "to": { "foil": "illust" }, "task": { "type": "trace", "guide": "pattern" } },
+    { "key": "border", "to": { "foil": "gold" }, "task": { "type": "trace", "guide": "border" } },
+    { "key": "letters", "to": { "foil": "holo", "text": "foil" }, "from": { "foil": "holo" }, "task": { "type": "trace", "guide": "letters", "of": "name" } }
+  ]
+}

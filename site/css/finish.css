@@ -1,0 +1,79 @@
+/* 게임의 추가 마감: 글자, 입체. 바탕 포일(레어도)과 따로 겹쳐 씀.
+   움직이는 장식은 크게 보는 카드 한 장(data-live)에서만 돌아요. */
+
+/* ── 글자 포일 ── */
+.fc[data-text] .fc-name {
+  color: transparent;
+  background: linear-gradient(105deg, #fff3c4, #ffd36b 14%, #ff9ec7 28%, #b9a5ff 42%, #fff 50%, #8fe3ff 60%, #a9f5c4 74%, #ffe08a 88%, #fff3c4) calc(var(--px) * 1.2) 50% / 260% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  text-shadow: none;
+  filter: drop-shadow(0 .22cqw .1cqw rgb(18 12 40 / .85)) drop-shadow(0 0 1.1cqw rgb(18 12 40 / .55));
+}
+.fc[data-text] .fc-mark {
+  color: #2a1d4a;
+  background: linear-gradient(115deg, #ffe9a8, #ffc2dc 26%, #fff 44%, #c3d8ff 60%, #c6f7d9 78%, #ffe9a8) calc(100% - var(--px)) 50% / 240% 100%;
+}
+
+/* ── 글자 반짝이 ── */
+.fc-dust { position: absolute; inset: auto 0 0; height: 30cqw; pointer-events: none; display: none; }
+.fc[data-text="particle"] .fc-dust { display: block; }
+.fc-dust b {
+  position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s);
+  background: #fffbe6;
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  opacity: calc(.35 + var(--d) * .6);
+}
+.fc-dust b:nth-child(1) { --x: 7%; --y: 38%; --s: 4.4cqw; }
+.fc-dust b:nth-child(2) { --x: 16%; --y: 70%; --s: 2.4cqw; }
+.fc-dust b:nth-child(3) { --x: 24%; --y: 30%; --s: 3cqw; }
+.fc-dust b:nth-child(4) { --x: 32%; --y: 78%; --s: 3.6cqw; }
+.fc-dust b:nth-child(5) { --x: 41%; --y: 36%; --s: 2.2cqw; }
+.fc-dust b:nth-child(6) { --x: 48%; --y: 74%; --s: 2.8cqw; }
+.fc-dust b:nth-child(7) { --x: 55%; --y: 26%; --s: 4cqw; }
+.fc-dust b:nth-child(8) { --x: 63%; --y: 66%; --s: 2.2cqw; }
+.fc-dust b:nth-child(9) { --x: 70%; --y: 38%; --s: 3.2cqw; }
+.fc-dust b:nth-child(10) { --x: 78%; --y: 80%; --s: 2.6cqw; }
+.fc-dust b:nth-child(11) { --x: 85%; --y: 28%; --s: 2.4cqw; }
+.fc-dust b:nth-child(12) { --x: 91%; --y: 62%; --s: 3.8cqw; }
+.fc[data-live] .fc-dust b { animation: fc-twinkle 2.6s ease-in-out infinite; }
+.fc[data-live] .fc-dust b:nth-child(3n) { animation-delay: -.9s; }
+.fc[data-live] .fc-dust b:nth-child(3n + 1) { animation-delay: -1.9s; animation-duration: 3.3s; }
+.fc[data-live] .fc-dust b:nth-child(4n) { animation-delay: -1.3s; animation-duration: 2.1s; }
+@keyframes fc-twinkle { 0%, 100% { transform: scale(.25) rotate(0); } 50% { transform: scale(1.15) rotate(45deg); } }
+
+/* ── 입체: 인물만 살짝 크게 떠서 기울기를 따라 움직임 ──
+   이동은 카드 폭의 ±1.6%까지. 그림자와 확대가 밑그림의 인물을 가려 줌 */
+.fc-depth { display: none; }
+.fc[data-depth][data-mask] {
+  --pop: 1.03;
+  --pop-w: 100cqw;
+  --pop-x: calc(var(--sx) * 3.2cqw);
+  --pop-y: calc(var(--sy) * 3.2cqw - .5cqw);
+}
+.fc[data-depth][data-mask] .fc-depth { display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fc[data-depth][data-mask][data-layout="framed"] .fc-depth { inset: auto; left: var(--win-l); top: var(--win-t); width: var(--win-w); height: var(--win-h); border-radius: 1.6cqw; }
+.fc-float {
+  position: absolute; inset: 0;
+  transform-origin: 50% var(--art-y);
+  transform: translate(var(--pop-x), var(--pop-y)) scale(var(--pop));
+  filter: drop-shadow(0 1.1cqw 1.5cqw rgb(6 4 20 / .75));
+}
+.fc-pop {
+  -webkit-mask: var(--mask) 50% var(--art-y) / cover no-repeat;
+  mask: var(--mask) 50% var(--art-y) / cover no-repeat;
+}
+/* 포일의 인물 마스크도 같은 만큼 옮기고 키움 (기준점이 같아서 위치 %에 더하기만 하면 맞음) */
+.fc[data-depth][data-mask][data-region="window"] { --pop-w: var(--win-w); }
+.fc[data-depth][data-mask]:is([data-region="window"], [data-region="full"]) .fc-layer {
+  -webkit-mask-size: 100% 100%, 100% 100%, calc(var(--pop-w) * var(--pop)) auto;
+  mask-size: 100% 100%, 100% 100%, calc(var(--pop-w) * var(--pop)) auto;
+  -webkit-mask-position: 0 0, 0 0, calc(50% + var(--pop-x)) calc(var(--art-y) + var(--pop-y));
+  mask-position: 0 0, 0 0, calc(50% + var(--pop-x)) calc(var(--art-y) + var(--pop-y));
+}
+
+/* ── 망친 카드: 구김과 찢김 (그림 위에 얹는 한 겹) ── */
+.fc-scar { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* 번쩍임 줄이기 */
+.is-calm .fc-dust b { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .fc-dust b { animation: none !important; } }
