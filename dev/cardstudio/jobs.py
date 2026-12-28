@@ -8,7 +8,7 @@ import secrets
 from . import config, images, store
 from .timeutil import now_iso, stamp
 
-KIND = "card"
+KINDS = ("card", "background", "character")  # 카드 그림, 게임 배경, 게임 인물
 
 
 def job_dir(job_id):
@@ -28,8 +28,10 @@ def save(job):
     store.write_json(job_dir(job["id"]) / "job.json", job)
 
 
-def create(inp):
-    job = {"id": f"{KIND}-{stamp()}-{secrets.token_hex(2)}", "kind": KIND, "createdAt": now_iso(), "input": inp, "attempts": [], "status": "open", "approved": None}
+def create(inp, kind="card"):
+    if kind not in KINDS:
+        raise ValueError("알 수 없는 작업 종류예요")
+    job = {"id": f"{kind}-{stamp()}-{secrets.token_hex(2)}", "kind": kind, "createdAt": now_iso(), "input": inp, "attempts": [], "status": "open", "approved": None}
     save(job)
     return job
 
@@ -78,7 +80,11 @@ def mark_approved(job, n, card_id):
     save(job)
 
 
-def list_jobs(limit=30):
+def kind_of(job):
+    return job.get("kind", "card")
+
+
+def list_jobs(limit=30, kind="card"):
     if not config.HISTORY.exists():
         return []
     out = []
@@ -87,7 +93,7 @@ def list_jobs(limit=30):
             job = store.read_json(d / "job.json")
         except (store.JsonError, OSError):
             continue
-        if not job:
+        if not job or kind_of(job) != kind:
             continue
         last = job["attempts"][-1]["original"] if job["attempts"] else None
         out.append({"id": job["id"], "createdAt": job["createdAt"], "status": job["status"], "name": job["input"].get("name", ""), "attempts": len(job["attempts"]), "thumb": last})

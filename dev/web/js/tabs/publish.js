@@ -26,11 +26,22 @@ export function publishTab(root) {
   function paintPlan(p) {
     const row = (label, cls, items) => items.map((c) => h('li', { class: cls }, h('span', { class: 'chip' }, label), ' ', c.name, ' ', h('span', { class: 'muted small' }, c.id)));
     const rows = [...row('추가', 'added', p.added), ...row('변경', '', p.changed), ...row('제거', 'removed', p.removed)];
-    exportBox.replaceChildren(
+    const g = p.game;
+    const LABEL = { added: '추가', changed: '변경', removed: '제거' };
+    const group = (title, items) => items.length && [h('h3', {}, title), h('ul', { class: 'file-list' }, items.map((x) => h('li', { class: x.state }, h('span', { class: 'chip' }, LABEL[x.state]), ' ', x.name, ' ', h('span', { class: 'muted small' }, x.id))))];
+    const show = (v) => (v == null ? '없음' : v.toLocaleString('ko-KR'));
+    const game = g && [
+      g.settings.length ? [h('h3', {}, '게임 설정'), h('ul', { class: 'file-list' }, g.settings.map((x) => h('li', {}, h('span', { class: 'chip' }, '변경'), ` ${x.name}: ${show(x.old)} → `, h('b', {}, show(x.new)))))] : null,
+      group('게임 카드', g.cards), group('이벤트', g.events), group('배경 · 인물', g.scenes),
+      g.drafts ? h('p', { class: 'muted small' }, `초안이라서 빠진 이벤트 ${g.drafts}개`) : null,
+      g.problems.length ? [h('p', { class: 'error' }, '아래 문제를 고쳐야 내보낼 수 있어요.'), h('ul', { class: 'issue-list error' }, g.problems.map((x) => h('li', {}, x)))] : null,
+    ];
+    exportBox.replaceChildren(h('div', {},
       rows.length ? h('ul', { class: 'file-list' }, rows) : h('p', { class: 'muted' }, '감상 화면이 카드 목록과 같아요.'),
       h('p', { class: 'muted small' }, `그대로인 카드 ${p.same}장${p.hidden ? ` · 비공개라서 빠진 카드 ${p.hidden}장` : ''}`),
-      p.problems?.length ? h('ul', { class: 'issue-list error' }, p.problems.map((x) => h('li', {}, x))) : null || '',
-    );
+      p.problems?.length ? h('ul', { class: 'issue-list error' }, p.problems.map((x) => h('li', {}, x))) : null,
+      game,
+    ));
   }
 
   function paintGit(g) {
@@ -42,7 +53,7 @@ export function publishTab(root) {
     filesBox.replaceChildren(
       g.files.length ? h('ul', { class: 'file-list' }, g.files.map((f) => h('li', { class: f.state === 'D' ? 'removed' : f.state === 'M' ? '' : 'added' }, h('span', { class: 'chip' }, STATE[f.state] || f.state), ' ', h('code', {}, f.path)))) : h('p', { class: 'muted' }, 'site 폴더에 커밋할 변경이 없어요.'),
       h('div', { class: 'row', style: { marginTop: '10px' } }, message, h('button', { class: 'btn primary', disabled: !g.files.length, onclick: commit }, `site 폴더 커밋 (${g.files.length}개)`)),
-      h('p', { class: 'muted small' }, 'site 폴더 밖에서 바뀐 파일은 이 커밋에 들어가지 않아요.'),
+      h('p', { class: 'muted small' }, 'site 폴더 밖에서 바뀐 파일은 이 커밋에 들어가지 않아요. 게임 카드와 이벤트의 원본(dev/game)은 터미널에서 따로 커밋해 주세요.'),
     );
     pushBox.replaceChildren(
       g.unpushed.length ? commitList(g.unpushed) : h('p', { class: 'muted' }, '올릴 커밋이 없어요.'),

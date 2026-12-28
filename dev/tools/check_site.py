@@ -40,6 +40,12 @@ def check(site):
         cards = json.loads((site / "data" / "cards.json").read_text(encoding="utf-8"))["cards"]
     except (OSError, ValueError, KeyError) as e:
         return [*problems, f"data/cards.json을 읽을 수 없음: {e}"]
+    for name, group, private in (("cards", "cards", {"conti"}), ("events", "events", {"note", "status"})):  # 게임: 콘티와 작성자 메모
+        path = site / "data" / "game" / f"{name}.json"
+        if path.exists():
+            for x in json.loads(path.read_text(encoding="utf-8")).get(group, []):
+                if private & set(x):
+                    problems.append(f"game/{name}.json {x.get('id')}: 공개하지 않는 항목 {sorted(private & set(x))}")
     used = set()
     for c in cards:
         extra = set(c) - ALLOWED_KEYS

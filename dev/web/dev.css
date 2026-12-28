@@ -194,3 +194,49 @@ dl.conti dt { color: var(--muted); } dl.conti dd { margin: 0; white-space: pre-l
 .steps { counter-reset: s; display: grid; gap: 14px; }
 .steps > .card > h2::before { counter-increment: s; content: counter(s) ". "; }
 @media (max-width: 1100px) { .two-col, .two-col.even, .review { grid-template-columns: minmax(0, 1fr); } .col-left { position: static; max-height: none; } }
+
+/* ── 게임 탭 ── */
+#tabs { flex-wrap: wrap; }
+.stack { display: grid; gap: 8px; justify-items: start; }
+.stack > .card-grid, .stack > input { width: 100%; }
+.num-input { width: 120px; } .tiny-input { width: 72px; }
+.grid3.even { grid-template-columns: repeat(3, 1fr); }
+table.data { width: 100%; margin-top: 12px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.data th, table.data td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); }
+table.data :is(th, td):first-child { text-align: left; }
+.game-frame { display: block; width: 390px; max-width: 100%; height: 760px; border: 0; border-radius: 12px; background: #15110f; }
+.filters { margin-bottom: 8px; }
+.edit-grid { display: grid; grid-template-columns: 190px 1fr; gap: 18px; }
+.art-now { width: 100%; border-radius: 10px; }
+.effect-row { width: 100%; padding: 8px; background: #faf9fe; border-radius: 8px; }
+.card-pick.picked { grid-template-columns: 34px auto; align-items: center; }
+.finish-pick { display: grid; grid-template-columns: 130px 1fr; gap: 14px; width: 100%; align-items: start; }
+.finish-pick select { width: 100%; }
+.event-cols { display: grid; grid-template-columns: 230px minmax(0, 1fr) 430px; gap: 16px; margin-top: 16px; align-items: start; }
+.preview-side { display: grid; gap: 16px; position: sticky; top: 70px; max-height: calc(100vh - 80px); overflow-y: auto; }
+.event-list { display: grid; gap: 6px; margin-bottom: 10px; }
+.event-row { font: inherit; display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; padding: 8px 10px; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.event-row .small { grid-column: 1 / -1; }
+.event-row.active, .scene-row.active { border-color: var(--accent); background: var(--accent-soft); }
+.timeline { position: relative; height: 104px; margin: 6px 26px 8px; border-bottom: 3px solid var(--line); }
+.timeline .tick { position: absolute; bottom: 0; padding-left: 4px; font-size: 11.5px; line-height: 1.2; color: var(--muted); border-left: 2px solid var(--line); height: 100%; display: flex; align-items: flex-end; white-space: nowrap; }
+.timeline .tick:last-of-type { transform: translateX(-100%); padding: 0 4px 0 0; border: 0; border-right: 2px solid var(--line); }
+.pin { position: absolute; font: inherit; font-size: 12px; font-weight: 700; padding: 2px 8px; color: #fff; background: var(--accent); border: 0; border-radius: 6px; transform: translateX(-50%); cursor: pointer; }
+.pin.draft { color: var(--accent); background: #fff; box-shadow: inset 0 0 0 2px var(--accent); }
+.pin.active { background: #221d3a; color: #fff; }
+.node-list { display: grid; gap: 12px; margin-top: 12px; }
+.node { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.node.is-choice { background: #faf9fe; }
+.node.is-playing { outline: 3px solid var(--accent); }
+.node summary { font-size: 12.5px; color: var(--muted); cursor: pointer; }
+.node details > :not(summary) { margin-top: 6px; }
+.node-issues:empty { display: none; }
+.option { display: grid; gap: 6px; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.scene-list { display: grid; gap: 6px; margin: 12px 0; }
+.scene-row { font: inherit; display: flex; align-items: center; gap: 12px; padding: 6px; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.scene-row b { display: block; }
+.scene-thumb { position: relative; flex: none; width: 54px; height: 84px; overflow: hidden; border-radius: 6px; }
+.scene-thumb .backdrop { position: absolute; inset: 0; background: center / cover; }
+.scene-thumb.is-person { display: flex; width: auto; height: 74px; }
+.scene-thumb img { height: 100%; }
+@media (max-width: 1300px) { .event-cols { grid-template-columns: 200px minmax(0, 1fr); } .preview-side { grid-column: 1 / -1; position: static; max-height: none; } }

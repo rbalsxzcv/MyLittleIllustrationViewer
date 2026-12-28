@@ -4,15 +4,18 @@ import { api, tryApi, cancelGeneration } from './api.js';
 import { SOURCE_LABEL, negativeNote } from './promptStep.js';
 import { foilPreview, maskView } from './foilPreview.js';
 import { state } from './state.js';
+import { sel } from './gameKit.js';
 
 const original = (job, a) => `/history/${job.id}/${a.original}`;
 
-/** @param {{onApproved:(card)=>void, onChange?:()=>void}} opts */
-export function jobPanel(job, { onApproved, onChange }) {
+/** @param {{onApproved:(card)=>void, onChange?:()=>void, scene?:{items, target, moods}}} opts  scene: 게임 배경 · 인물 작업일 때 연결할 곳 */
+export function jobPanel(job, { onApproved, onChange, scene = null }) {
   let current = job;
   let selected = job.attempts.at(-1).n;
   let rarity = state.cards.find((c) => c.id === job.approved?.cardId)?.rarity || 'illust';
   let useMask = true;
+  let target = scene?.items.some((x) => x.id === scene.target) ? scene.target : scene?.items[0]?.id;
+  let mood = 'normal';
   const root = h('div', { class: 'job-panel' });
   const url = (path) => `/api/jobs/${current.id}/${path}`;
 
@@ -32,13 +35,7 @@ export function jobPanel(job, { onApproved, onChange }) {
     );
   }
 
-  function view(a) {
-    const art = url(`card/${a.n}`);
-    const maskUrl = a.mask?.file ? `/history/${current.id}/${a.mask.file}` : null;
-    const preview = foilPreview({ name: current.input.name, art, mask: useMask ? maskUrl : null }, { rarity, onRarity: (k) => (rarity = k) });
-    const toggle = h('input', { type: 'checkbox', checked: useMask, onchange: () => ((useMask = toggle.checked), preview.card.setMask(useMask ? maskUrl : null)) });
-    return h('div', { class: 'review' },
-      h('div', {},
+  const originalView = (a) => h('div', {},
         h('img', { class: 'original', src: original(current, a), alt: '원본 그림' }),
         h('div', { class: 'attempt-meta' },
           h('span', { class: 'chip' }, SOURCE_LABEL[a.promptSource] || '프롬프트'),
@@ -46,7 +43,27 @@ export function jobPanel(job, { onApproved, onChange }) {
           a.hires && h('span', { class: 'chip ok' }, `하이레스 (#${a.hires.of}에서 ${a.hires.scale}배)`),
           a.genWarning && h('span', { class: 'chip warn' }, a.genWarning)),
         a.rejectReason && h('p', { class: 'reject-note' }, `거절 사유: ${a.rejectReason}`),
-        h('details', { class: 'prompt' }, h('summary', {}, '사용한 프롬프트 보기'), h('pre', {}, a.prompt))),
+        h('details', { class: 'prompt' }, h('summary', {}, '사용한 프롬프트 보기'), h('pre', {}, a.prompt)));
+
+  function view(a) {
+    const redo = h('div', { class: 'row wrap' },
+      h('button', { class: 'btn small', onclick: () => draw('같은 프롬프트로 다시 그리는 중…', 'regenerate', { attempt: a.n }) }, '같은 프롬프트로 다시'),
+      h('button', { class: 'btn small', onclick: () => edit(a) }, '프롬프트 고쳐서 다시'),
+      !a.hires && h('button', { class: 'btn small', title: '이 시도의 원본을 키워서 짧게 한 번 더 그려요', onclick: () => draw('하이레스로 다듬는 중…', 'hires', { attempt: a.n }) }, `하이레스 다듬기 (${state.settings.comfy.hires.scale}배)`));
+    const rejectBtn = h('button', { class: 'btn danger-outline', onclick: () => reject(a.n) }, '거절하고 사유 반영해서 다시 그리기');
+    if (scene) {
+      return h('div', { class: 'review' }, originalView(a), h('div', { class: 'job-panel' },
+        h('label', { class: 'field' }, '연결할 곳', sel(scene.items.map((x) => [x.id, x.name]), target, (v) => (target = v))),
+        current.kind === 'character' && h('label', { class: 'field' }, '표정', sel(Object.entries(scene.moods), mood, (v) => (mood = v))),
+        h('button', { class: 'btn primary', onclick: () => approve(a.n) }, `시도 #${a.n} 승인하고 연결`), rejectBtn, redo,
+        current.kind === 'character' && h('p', { class: 'muted small' }, '승인할 때 배경을 지워요. 지금 쓰는 배경 제거 모델(BRIA RMBG)은 비상업 라이선스예요.')));
+    }
+    const art = url(`card/${a.n}`);
+    const maskUrl = a.mask?.file ? `/history/${current.id}/${a.mask.file}` : null;
+    const preview = foilPreview({ name: current.input.name, art, mask: useMask ? maskUrl : null }, { rarity, onRarity: (k) => (rarity = k) });
+    const toggle = h('input', { type: 'checkbox', checked: useMask, onchange: () => ((useMask = toggle.checked), preview.card.setMask(useMask ? maskUrl : null)) });
+    return h('div', { class: 'review' },
+      originalView(a),
       h('div', { class: 'job-panel' },
         preview.el,
         h('div', { class: 'row' },
@@ -56,11 +73,7 @@ export function jobPanel(job, { onApproved, onChange }) {
             maskUrl && [h('label', { class: 'inline' }, toggle, '인물 마스크 쓰기'), h('p', { class: 'muted small' }, '붉은 부분이 인물로 잡힌 영역이에요. 승인한 뒤 카드 관리에서 직접 만든 마스크로 바꿀 수 있어요.')],
             a.mask?.note && h('p', { class: 'note small' }, a.mask.note))),
         h('button', { class: 'btn primary', onclick: () => approve(a.n) }, current.approved ? `시도 #${a.n}로 카드 그림 바꾸기` : `시도 #${a.n} 승인하고 카드로 등록`),
-        h('button', { class: 'btn danger-outline', onclick: () => reject(a.n) }, '거절하고 사유 반영해서 다시 그리기'),
-        h('div', { class: 'row wrap' },
-          h('button', { class: 'btn small', onclick: () => draw('같은 프롬프트로 다시 그리는 중…', 'regenerate', { attempt: a.n }) }, '같은 프롬프트로 다시'),
-          h('button', { class: 'btn small', onclick: () => edit(a) }, '프롬프트 고쳐서 다시'),
-          !a.hires && h('button', { class: 'btn small', title: '이 시도의 원본을 키워서 짧게 한 번 더 그려요', onclick: () => draw('하이레스로 다듬는 중…', 'hires', { attempt: a.n }) }, `하이레스 다듬기 (${state.settings.comfy.hires.scale}배)`))));
+        rejectBtn, redo));
   }
 
   async function draw(message, path, body) {
@@ -94,11 +107,12 @@ export function jobPanel(job, { onApproved, onChange }) {
   }
 
   async function approve(n) {
-    const card = await busy('카드로 등록하는 중…', () => tryApi(() => api.post(url('approve'), { attempt: n, rarity, useMask })));
+    const card = await busy(scene ? '저장하는 중… (처음에는 모델을 불러오느라 오래 걸려요)' : '카드로 등록하는 중…', () => tryApi(() => api.post(url('approve'), { attempt: n, rarity, useMask, target, mood })));
     if (!card) return;
     current = (await tryApi(() => api.get(`/api/jobs/${current.id}`))) || current;
     render();
-    toast(`카드를 등록했어요: ${card.name}${card.maskNote ? `\n${card.maskNote}` : ''}`, 'success', 5000);
+    if (scene) toast(`장면에 연결했어요${card.note ? `\n${card.note}` : ''}`, 'success', 6000);
+    else toast(`카드를 등록했어요: ${card.name}${card.maskNote ? `\n${card.maskNote}` : ''}`, 'success', 5000);
     onApproved(card);
   }
 

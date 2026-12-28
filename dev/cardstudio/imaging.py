@@ -5,17 +5,17 @@ import random
 from . import comfy, config, genai, jobs, prompts, settings
 from .genai import GenError
 
-ASPECT = "2:3"
+ASPECTS = {"card": "2:3", "background": "9:16", "character": "2:3"}
 
 
-def write_prompt(inp, reasons=(), previous=None):
+def write_prompt(inp, reasons=(), previous=None, kind="card"):
     """→ {prompt, negative, source}. source: 'ai' | 'mock'(LLM 설정 없음) | 'template'(AI 작성 꺼짐)"""
     s = settings.load()
     if not s["aiPrompt"] or genai.is_mock():
-        prompt, negative = prompts.template_prompt(inp, reasons)
+        prompt, negative = prompts.template_prompt(inp, reasons, kind)
         source = "mock" if s["aiPrompt"] else "template"
     else:
-        data = genai.generate_json(prompts.writer_prompt(inp, config.style(), reasons, previous))
+        data = genai.generate_json(prompts.writer_prompt(inp, config.style(), reasons, previous, kind))
         data = data if isinstance(data, dict) else {}
         prompt, negative, source = str(data.get("prompt") or "").strip(), str(data.get("negative") or "").strip(), "ai"
         if not prompt:
@@ -59,17 +59,18 @@ def generate_attempt(job, prompt=None, negative="", source="manual", rewrite=Fal
         if last and not rewrite:
             prompt, negative, source = last["corePrompt"], last["negative"], last["promptSource"] or "manual"
         else:
-            w = write_prompt(job["input"], jobs.reject_reasons(job), last["corePrompt"] if last else None)
+            w = write_prompt(job["input"], jobs.reject_reasons(job), last["corePrompt"] if last else None, jobs.kind_of(job))
             prompt, negative, source = w["prompt"], w["negative"], w["source"]
     _check(cancel)
     c = settings.load()["comfy"]
     a = _assemble(job["input"], prompt, negative, c)
+    aspect = ASPECTS[jobs.kind_of(job)]
     if config.FORCE_MOCK:
         seed = random.randint(1, 2**31)
-        image = genai.mock_image(a["full"], comfy.SIZES[c["resolution"]][ASPECT], job["input"]["name"], a["person"], seed)
+        image = genai.mock_image(a["full"], comfy.SIZES[c["resolution"]][aspect], job["input"]["name"], a["person"], seed)
         a["notes"].append("모의 모드 그림이에요 (TG_MOCK=1)")
     else:
-        image, seed = comfy.generate(a["full"], a["neg"], ASPECT, c, cancel=cancel, loras=a["loras"])
+        image, seed = comfy.generate(a["full"], a["neg"], aspect, c, cancel=cancel, loras=a["loras"])
     jobs.add_attempt(job, a["text"], image, {"corePrompt": prompt, "negative": negative or "", "seed": seed, "promptSource": source, "genWarning": " · ".join(a["notes"]) or None})
     return job
 

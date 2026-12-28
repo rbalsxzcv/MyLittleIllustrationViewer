@@ -6,7 +6,7 @@ import hashlib
 import shutil
 import sys
 
-from . import cards, config, outline, store
+from . import cards, config, gamedata, outline, store
 
 sys.path.insert(0, str(config.DEV / "tools"))
 import check_site  # noqa: E402
@@ -43,6 +43,7 @@ def plan():
         "removed": pick([i for i in old if i not in new], old),
         "same": sum(1 for i in new if old.get(i) == new[i]),
         "hidden": sum(1 for c in cards.read_all() if not c.get("public")),
+        "game": gamedata.plan(),
     }
 
 
@@ -60,6 +61,7 @@ def _write_outlines(entries):
 
 def run():
     before = plan()
+    gamedata.run()  # 문제가 있으면 아무것도 바꾸기 전에 멈춤
     entries = [public_entry(c) for c in cards.read_all() if c.get("public")]
     root = config.SITE / "cards"
     keep = {c["id"] for c in entries}

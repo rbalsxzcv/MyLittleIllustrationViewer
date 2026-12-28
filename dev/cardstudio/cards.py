@@ -88,6 +88,8 @@ def attempt_mask(job, n, force=False):
 
 # ── 승인 · 수정 · 삭제 ──
 def approve(job, n, rarity, use_mask=True):
+    if jobs.kind_of(job) != "card":
+        raise ValueError("카드 그림이 아닌 작업이에요")
     a = jobs.get_attempt(job, n)
     _check_rarity(rarity)
     mask = attempt_mask(job, n)

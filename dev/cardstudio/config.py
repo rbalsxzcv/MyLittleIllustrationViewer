@@ -13,6 +13,7 @@ except ImportError:  # python-dotenv가 없어도 동작은 하게
 ROOT = Path(__file__).resolve().parents[2]  # 저장소 루트
 DEV = ROOT / "dev"
 WEB = DEV / "web"
+GAME = DEV / "game"  # 게임 데이터 원본 (git으로 관리, 배포되지 않음)
 SITE = ROOT / "site"  # GitHub Pages로 배포되는 폴더 (이 폴더만 공개)
 
 if load_dotenv:
