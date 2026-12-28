@@ -1,6 +1,6 @@
 // 작업대 설정 (이 기기에만 저장)
 const KEY = 'night-foil-options';
-export const options = { easy: false, untimed: false, calm: false, lens: false };
+export const options = { easy: false, untimed: false, calm: false, lens: false, mute: false };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY)) ?? {};
   for (const k in options) if (typeof saved[k] === 'boolean') options[k] = saved[k];

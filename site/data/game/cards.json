@@ -1,0 +1,1185 @@
+{
+ "classes": [
+  {
+   "key": "ember",
+   "name": "화로지기",
+   "color": "#d2572c",
+   "motif": "flame"
+  },
+  {
+   "key": "beacon",
+   "name": "등대지기",
+   "color": "#2f7fa8",
+   "motif": "beam"
+  },
+  {
+   "key": "weaver",
+   "name": "실잣이",
+   "color": "#7a55b8",
+   "motif": "thread"
+  }
+ ],
+ "cards": [
+  {
+   "id": "g001",
+   "name": "재투성이 도가니 하람",
+   "kind": "character",
+   "cls": "ember",
+   "tier": "S",
+   "hp": 30,
+   "base": 24000,
+   "art": "sample_duelist",
+   "ability": {
+    "when": "turnStart",
+    "effects": [
+     {
+      "op": "heat",
+      "n": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "g002",
+   "name": "마지막 불씨 로완",
+   "kind": "character",
+   "cls": "ember",
+   "tier": "S",
+   "hp": 28,
+   "base": 30000,
+   "art": "sample_duelist",
+   "ability": {
+    "when": "swapIn",
+    "effects": [
+     {
+      "op": "heat",
+      "n": 2
+     },
+     {
+      "op": "draw",
+      "n": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "g003",
+   "name": "안개곶의 등대지기 미르",
+   "kind": "character",
+   "cls": "beacon",
+   "tier": "S",
+   "hp": 34,
+   "base": 24000,
+   "art": "sample_sunset",
+   "ability": {
+    "when": "turnStart",
+    "effects": [
+     {
+      "op": "guard",
+      "n": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "g004",
+   "name": "파도막이 도란",
+   "kind": "character",
+   "cls": "beacon",
+   "tier": "S",
+   "hp": 35,
+   "base": 30000,
+   "art": "sample_sunset",
+   "ability": {
+    "when": "swapIn",
+    "effects": [
+     {
+      "op": "guard",
+      "n": 6
+     }
+    ]
+   }
+  },
+  {
+   "id": "g005",
+   "name": "밤실 잣는 유화",
+   "kind": "character",
+   "cls": "weaver",
+   "tier": "S",
+   "hp": 34,
+   "base": 24000,
+   "art": "sample_knight",
+   "ability": {
+    "when": "turnStart",
+    "effects": [
+     {
+      "op": "tangle",
+      "n": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "g006",
+   "name": "매듭장이 세온",
+   "kind": "character",
+   "cls": "weaver",
+   "tier": "S",
+   "hp": 35,
+   "base": 30000,
+   "art": "sample_knight",
+   "ability": {
+    "when": "swapIn",
+    "effects": [
+     {
+      "op": "tangle",
+      "n": 2
+     },
+     {
+      "op": "draw",
+      "n": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "g007",
+   "name": "부싯돌",
+   "kind": "skill",
+   "cls": "ember",
+   "tier": "C",
+   "cost": 1,
+   "base": 600,
+   "art": null,
+   "effects": [
+    {
+     "op": "hit",
+     "n": 3
+    },
+    {
+     "op": "heat",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "g008",
+   "name": "풀무질",
+   "kind": "skill",
+   "cls": "ember",
+   "tier": "C",
+   "cost": 1,
+   "base": 700,
+   "art": null,
+   "effects": [
+    {
+     "op": "heat",
+     "n": 2
+    },
+    {
+     "op": "draw",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "g009",
+   "name": "달군 망치",
+   "kind": "skill",
+   "cls": "ember",
+   "tier": "C",
+   "cost": 2,
+   "base": 1200,
+   "art": null,
+   "effects": [
+    {
+     "op": "hit",
+     "n": 6
+    },
+    {
+     "op": "heat",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "g010",
+   "name": "불티 뿌리기",
+   "kind": "skill",
+   "cls": "ember",
+   "tier": "C",
+   "cost": 1,
+   "base": 900,
+   "art": null,
+   "effects": [
+    {
+     "op": "scorch",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "g011",
+   "name": "쇳물 붓기",
+   "kind": "skill",
+   "cls": "ember",
+   "tier": "B",
+   "cost": 3,
+   "base": 2600,
+   "art": null,
+   "effects": [
+    {
+     "op": "hit",
+     "n": 6
+    },
+    {
+     "op": "scorch",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "g012",
+   "name": "담금질",
+   "kind": "skill",
+   "cls": "ember",
+   "tier": "C",
+   "cost": 1,
+   "base": 1400,
+   "art": null,
+   "effects": [
+    {
+     "op": "guard",
+     "n": 4,
+     "per": {
+      "of": "heat",
+      "n": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "g013",
+   "name": "과열",
+   "kind": "skill",
+   "cls": "ember",
+   "tier": "B",
+   "cost": 0,
+   "base": 1800,
+   "art": null,
+   "effects": [
+    {
+     "op": "heat",
+     "n": 3
+    },
+    {
+     "op": "recoil",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "g014",
+   "name": "연달아 두드리기",
+   "kind": "skill",
+   "cls": "ember",
+   "tier": "B",
+   "cost": 3,
+   "base": 3200,
+   "art": null,
+   "effects": [
+    {
+     "op": "hit",
+     "n": 2,
+     "times": 3
+    }
+   ]
+  },
+  {
+   "id": "g015",
+   "name": "용광로 문",
+   "kind": "skill",
+   "cls": "ember",
+   "tier": "A",
+   "cost": 4,
+   "base": 6500,
+   "art": null,
+   "effects": [
+    {
+     "op": "hit",
+     "n": 7,
+     "per": {
+      "of": "heat",
+      "n": 2
+     }
+    },
+    {
+     "op": "cool"
+    }
+   ]
+  },
+  {
+   "id": "g016",
+   "name": "재 속의 온기",
+   "kind": "skill",
+   "cls": "ember",
+   "tier": "C",
+   "cost": 1,
+   "base": 1100,
+   "art": null,
+   "effects": [
+    {
+     "op": "mend",
+     "n": 4
+    },
+    {
+     "op": "draw",
+     "if": {
+      "of": "heat",
+      "min": 3
+     },
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "g017",
+   "name": "불길 옮기기",
+   "kind": "skill",
+   "cls": "ember",
+   "tier": "B",
+   "cost": 2,
+   "base": 2100,
+   "art": null,
+   "effects": [
+    {
+     "op": "swap"
+    },
+    {
+     "op": "heat",
+     "n": 2
+    },
+    {
+     "op": "hit",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "id": "g018",
+   "name": "큰불",
+   "kind": "skill",
+   "cls": "ember",
+   "tier": "S",
+   "cost": 5,
+   "base": 15000,
+   "art": null,
+   "effects": [
+    {
+     "op": "hit",
+     "n": 8
+    },
+    {
+     "op": "scorch",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "id": "g019",
+   "name": "등피 닦기",
+   "kind": "skill",
+   "cls": "beacon",
+   "tier": "C",
+   "cost": 1,
+   "base": 600,
+   "art": null,
+   "effects": [
+    {
+     "op": "guard",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "g020",
+   "name": "빛줄기",
+   "kind": "skill",
+   "cls": "beacon",
+   "tier": "C",
+   "cost": 1,
+   "base": 700,
+   "art": null,
+   "effects": [
+    {
+     "op": "hit",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "g021",
+   "name": "방파제",
+   "kind": "skill",
+   "cls": "beacon",
+   "tier": "C",
+   "cost": 2,
+   "base": 1200,
+   "art": null,
+   "effects": [
+    {
+     "op": "guard",
+     "n": 8
+    }
+   ]
+  },
+  {
+   "id": "g022",
+   "name": "되비추기",
+   "kind": "skill",
+   "cls": "beacon",
+   "tier": "B",
+   "cost": 2,
+   "base": 1900,
+   "art": null,
+   "effects": [
+    {
+     "op": "hit",
+     "n": 3,
+     "per": {
+      "of": "guard2",
+      "n": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "g023",
+   "name": "고동 소리",
+   "kind": "skill",
+   "cls": "beacon",
+   "tier": "C",
+   "cost": 1,
+   "base": 900,
+   "art": null,
+   "effects": [
+    {
+     "op": "guard",
+     "n": 3
+    },
+    {
+     "op": "draw",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "g024",
+   "name": "닻 내리기",
+   "kind": "skill",
+   "cls": "beacon",
+   "tier": "B",
+   "cost": 3,
+   "base": 2600,
+   "art": null,
+   "effects": [
+    {
+     "op": "guard",
+     "n": 6
+    },
+    {
+     "op": "hit",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "id": "g025",
+   "name": "등대의 품",
+   "kind": "skill",
+   "cls": "beacon",
+   "tier": "B",
+   "cost": 2,
+   "base": 1700,
+   "art": null,
+   "effects": [
+    {
+     "op": "mend",
+     "n": 6
+    },
+    {
+     "op": "guard",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "g026",
+   "name": "눈부심",
+   "kind": "skill",
+   "cls": "beacon",
+   "tier": "B",
+   "cost": 2,
+   "base": 2200,
+   "art": null,
+   "effects": [
+    {
+     "op": "hit",
+     "n": 5
+    },
+    {
+     "op": "tangle",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "g027",
+   "name": "밀물",
+   "kind": "skill",
+   "cls": "beacon",
+   "tier": "A",
+   "cost": 4,
+   "base": 6500,
+   "art": null,
+   "effects": [
+    {
+     "op": "hit",
+     "n": 4,
+     "per": {
+      "of": "guard",
+      "n": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "g028",
+   "name": "교대 근무",
+   "kind": "skill",
+   "cls": "beacon",
+   "tier": "C",
+   "cost": 1,
+   "base": 1100,
+   "art": null,
+   "effects": [
+    {
+     "op": "swap"
+    },
+    {
+     "op": "guard",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "g029",
+   "name": "오래 타는 심지",
+   "kind": "skill",
+   "cls": "beacon",
+   "tier": "B",
+   "cost": 1,
+   "base": 1500,
+   "art": null,
+   "effects": [
+    {
+     "op": "guard",
+     "n": 2
+    },
+    {
+     "op": "hit",
+     "if": {
+      "of": "guard",
+      "min": 8
+     },
+     "n": 6
+    }
+   ]
+  },
+  {
+   "id": "g030",
+   "name": "해 뜰 녘",
+   "kind": "skill",
+   "cls": "beacon",
+   "tier": "S",
+   "cost": 5,
+   "base": 15000,
+   "art": null,
+   "effects": [
+    {
+     "op": "hit",
+     "n": 10
+    },
+    {
+     "op": "guard",
+     "n": 6
+    }
+   ]
+  },
+  {
+   "id": "g031",
+   "name": "실오라기",
+   "kind": "skill",
+   "cls": "weaver",
+   "tier": "C",
+   "cost": 0,
+   "base": 600,
+   "art": null,
+   "effects": [
+    {
+     "op": "prick",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "id": "g032",
+   "name": "발목 걸기",
+   "kind": "skill",
+   "cls": "weaver",
+   "tier": "C",
+   "cost": 1,
+   "base": 700,
+   "art": null,
+   "effects": [
+    {
+     "op": "prick",
+     "n": 3
+    },
+    {
+     "op": "tangle",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "g033",
+   "name": "엉킨 실타래",
+   "kind": "skill",
+   "cls": "weaver",
+   "tier": "C",
+   "cost": 1,
+   "base": 900,
+   "art": null,
+   "effects": [
+    {
+     "op": "tangle",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "g034",
+   "name": "바늘 세 땀",
+   "kind": "skill",
+   "cls": "weaver",
+   "tier": "B",
+   "cost": 2,
+   "base": 1600,
+   "art": "sample_knight",
+   "effects": [
+    {
+     "op": "prick",
+     "n": 9
+    }
+   ]
+  },
+  {
+   "id": "g035",
+   "name": "잡아당기기",
+   "kind": "skill",
+   "cls": "weaver",
+   "tier": "B",
+   "cost": 2,
+   "base": 2000,
+   "art": null,
+   "effects": [
+    {
+     "op": "pull"
+    },
+    {
+     "op": "hit",
+     "n": 7
+    }
+   ]
+  },
+  {
+   "id": "g036",
+   "name": "물레 돌리기",
+   "kind": "skill",
+   "cls": "weaver",
+   "tier": "C",
+   "cost": 1,
+   "base": 1000,
+   "art": null,
+   "effects": [
+    {
+     "op": "draw",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "id": "g037",
+   "name": "덧대어 깁기",
+   "kind": "skill",
+   "cls": "weaver",
+   "tier": "C",
+   "cost": 1,
+   "base": 1100,
+   "art": null,
+   "effects": [
+    {
+     "op": "guard",
+     "n": 4
+    },
+    {
+     "op": "mend",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "id": "g038",
+   "name": "매듭 조이기",
+   "kind": "skill",
+   "cls": "weaver",
+   "tier": "B",
+   "cost": 3,
+   "base": 2800,
+   "art": null,
+   "effects": [
+    {
+     "op": "prick",
+     "n": 5,
+     "per": {
+      "of": "foeTangle",
+      "n": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "g039",
+   "name": "실 끊기",
+   "kind": "skill",
+   "cls": "weaver",
+   "tier": "B",
+   "cost": 2,
+   "base": 2300,
+   "art": null,
+   "effects": [
+    {
+     "op": "prick",
+     "n": 5
+    },
+    {
+     "op": "toss",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "g040",
+   "name": "그물 치기",
+   "kind": "skill",
+   "cls": "weaver",
+   "tier": "B",
+   "cost": 3,
+   "base": 3000,
+   "art": null,
+   "effects": [
+    {
+     "op": "tangle",
+     "n": 2
+    },
+    {
+     "op": "hit",
+     "n": 5
+    },
+    {
+     "op": "guard",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "id": "g041",
+   "name": "몰래 풀기",
+   "kind": "skill",
+   "cls": "weaver",
+   "tier": "B",
+   "cost": 1,
+   "base": 1500,
+   "art": null,
+   "effects": [
+    {
+     "op": "draw",
+     "if": {
+      "of": "foeTangle",
+      "min": 2
+     },
+     "n": 1
+    },
+    {
+     "op": "hit",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "g042",
+   "name": "밤의 태피스트리",
+   "kind": "skill",
+   "cls": "weaver",
+   "tier": "S",
+   "cost": 5,
+   "base": 15000,
+   "art": "sample_knight",
+   "effects": [
+    {
+     "op": "hit",
+     "n": 8,
+     "per": {
+      "of": "foeTangle",
+      "n": 2
+     }
+    },
+    {
+     "op": "draw",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "g043",
+   "name": "골목 주먹다짐",
+   "kind": "common",
+   "cls": null,
+   "tier": "C",
+   "cost": 1,
+   "base": 400,
+   "art": null,
+   "effects": [
+    {
+     "op": "hit",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "g044",
+   "name": "양철 냄비 뚜껑",
+   "kind": "common",
+   "cls": null,
+   "tier": "C",
+   "cost": 1,
+   "base": 400,
+   "art": null,
+   "effects": [
+    {
+     "op": "guard",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "id": "g045",
+   "name": "식은 커피",
+   "kind": "common",
+   "cls": null,
+   "tier": "C",
+   "cost": 0,
+   "base": 500,
+   "art": null,
+   "effects": [
+    {
+     "op": "energy",
+     "n": 1
+    },
+    {
+     "op": "recoil",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "id": "g046",
+   "name": "자리 바꾸기",
+   "kind": "common",
+   "cls": null,
+   "tier": "C",
+   "cost": 0,
+   "base": 700,
+   "art": null,
+   "effects": [
+    {
+     "op": "swap"
+    }
+   ]
+  },
+  {
+   "id": "g047",
+   "name": "벼락치기",
+   "kind": "common",
+   "cls": null,
+   "tier": "C",
+   "cost": 1,
+   "base": 800,
+   "art": null,
+   "effects": [
+    {
+     "op": "draw",
+     "n": 2
+    },
+    {
+     "op": "recoil",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "g048",
+   "name": "반창고",
+   "kind": "common",
+   "cls": null,
+   "tier": "C",
+   "cost": 1,
+   "base": 500,
+   "art": null,
+   "effects": [
+    {
+     "op": "mend",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "id": "g049",
+   "name": "한 방 크게",
+   "kind": "common",
+   "cls": null,
+   "tier": "B",
+   "cost": 3,
+   "base": 1500,
+   "art": "sample_knight",
+   "effects": [
+    {
+     "op": "hit",
+     "n": 9
+    }
+   ]
+  },
+  {
+   "id": "g050",
+   "name": "담벼락 뒤",
+   "kind": "common",
+   "cls": null,
+   "tier": "C",
+   "cost": 2,
+   "base": 900,
+   "art": null,
+   "effects": [
+    {
+     "op": "guard",
+     "n": 8
+    }
+   ]
+  },
+  {
+   "id": "g051",
+   "name": "따끈한 붕어빵",
+   "kind": "common",
+   "cls": null,
+   "tier": "C",
+   "cost": 2,
+   "base": 1200,
+   "art": null,
+   "effects": [
+    {
+     "op": "mend",
+     "n": 5
+    },
+    {
+     "op": "draw",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "g052",
+   "name": "돌팔매",
+   "kind": "common",
+   "cls": null,
+   "tier": "C",
+   "cost": 1,
+   "base": 700,
+   "art": null,
+   "effects": [
+    {
+     "op": "hitBack",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "id": "g053",
+   "name": "빌린 우산",
+   "kind": "common",
+   "cls": null,
+   "tier": "C",
+   "cost": 1,
+   "base": 900,
+   "art": null,
+   "effects": [
+    {
+     "op": "guard",
+     "n": 3
+    },
+    {
+     "op": "mend",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "id": "g054",
+   "name": "떠밀기",
+   "kind": "common",
+   "cls": null,
+   "tier": "C",
+   "cost": 1,
+   "base": 1000,
+   "art": null,
+   "effects": [
+    {
+     "op": "pull"
+    }
+   ]
+  },
+  {
+   "id": "g055",
+   "name": "소매치기",
+   "kind": "common",
+   "cls": null,
+   "tier": "B",
+   "cost": 2,
+   "base": 1800,
+   "art": null,
+   "effects": [
+    {
+     "op": "hit",
+     "n": 3
+    },
+    {
+     "op": "toss",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "g056",
+   "name": "두 번 접은 쪽지",
+   "kind": "common",
+   "cls": null,
+   "tier": "C",
+   "cost": 1,
+   "base": 1300,
+   "art": null,
+   "effects": [
+    {
+     "op": "draw",
+     "n": 1
+    },
+    {
+     "op": "draw",
+     "if": {
+      "of": "hurt",
+      "min": 1
+     },
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "g057",
+   "name": "온 힘을 다해",
+   "kind": "common",
+   "cls": null,
+   "tier": "A",
+   "cost": 4,
+   "base": 3800,
+   "art": "sample_knight",
+   "effects": [
+    {
+     "op": "hit",
+     "n": 13
+    },
+    {
+     "op": "recoil",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "id": "g058",
+   "name": "비상 전등",
+   "kind": "common",
+   "cls": null,
+   "tier": "B",
+   "cost": 2,
+   "base": 1600,
+   "art": null,
+   "effects": [
+    {
+     "op": "energy",
+     "n": 1
+    },
+    {
+     "op": "guard",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "id": "g059",
+   "name": "마지막 동전",
+   "kind": "common",
+   "cls": null,
+   "tier": "B",
+   "cost": 0,
+   "base": 2400,
+   "art": null,
+   "effects": [
+    {
+     "op": "hit",
+     "if": {
+      "of": "hurt",
+      "min": 1
+     },
+     "n": 4
+    }
+   ]
+  },
+  {
+   "id": "g060",
+   "name": "셔터 내리기",
+   "kind": "common",
+   "cls": null,
+   "tier": "A",
+   "cost": 3,
+   "base": 4200,
+   "art": "sample_knight",
+   "effects": [
+    {
+     "op": "guard",
+     "n": 9
+    },
+    {
+     "op": "draw",
+     "n": 1
+    }
+   ]
+  }
+ ]
+}

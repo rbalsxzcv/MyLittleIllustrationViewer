@@ -260,7 +260,7 @@ function align(spec, { bench, conf, ease, rng, finish }) {
 // ── 기포 밀기 ──
 function bubble(spec, { bench, conf, ease, rng, finish, say }) {
   const c = conf.bubble;
-  const { region } = bench.rarity;
+  const region = spec.area === 'card' ? 'full' : bench.rarity.region; // 이펙트와 뒷면은 카드 전체에 필름을 씌움
   const art = bench.artRect();
   const all = { x: 0, y: 0, w: W, h: H };
   const s = region === 'outside' ? createBubbles(rng, c.frame, all, art) : createBubbles(rng, c.full, region === 'window' ? art : all);

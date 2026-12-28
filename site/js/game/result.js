@@ -27,7 +27,7 @@ function scar(wrinkles) {
   return svg;
 }
 
-export function resultView({ card, outcome, rarityOf, onAgain, onHome }) {
+export function resultView({ card, outcome, rarityOf, note: money = null, onAgain = null, onHome }) {
   const { grade, score, results, from, to, wrinkles } = outcome;
   const failed = grade === 'fail';
   const [name, line] = T.result[grade];
@@ -98,9 +98,10 @@ export function resultView({ card, outcome, rarityOf, onAgain, onHome }) {
     note,
     h('div', { class: 'slip result-slip' },
       h('p', { class: 'result-line' }, line),
+      money && h('p', { class: 'result-money' }, money),
       h('ul', {}, results.map((r) => h('li', {}, h('span', {}, T.tasks[r.kind].name), h('em', {}, r.note), h('b', {}, T.result.score(r.score)))))),
     h('div', { class: 'result-actions' }, compare, sensorBtn,
-      h('button', { type: 'button', class: 'btn', onclick: onAgain }, T.result.again),
+      onAgain && h('button', { type: 'button', class: 'btn', onclick: onAgain }, T.result.again),
       h('button', { type: 'button', class: 'btn is-main', onclick: onHome }, T.result.home)));
   return {
     el,

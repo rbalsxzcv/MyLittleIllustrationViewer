@@ -1,0 +1,351 @@
+{
+ "start": {
+  "reputation": 10,
+  "suspicion": 0,
+  "stock": {
+   "street": 12
+  }
+ },
+ "rent": 6000,
+ "packs": [
+  {
+   "key": "street",
+   "name": "골목 팩",
+   "wholesale": 3000,
+   "fair": 5000,
+   "from": 1,
+   "slots": [
+    "C",
+    "C",
+    "roll"
+   ],
+   "roll": {
+    "C": 81,
+    "B": 17.4,
+    "A": 1.4,
+    "S": 0.2
+   },
+   "finish": 0.1
+  },
+  {
+   "key": "night",
+   "name": "심야 팩",
+   "wholesale": 6400,
+   "fair": 10400,
+   "from": 12,
+   "slots": [
+    "C",
+    "B",
+    "roll"
+   ],
+   "roll": {
+    "B": 90,
+    "A": 9,
+    "S": 1
+   },
+   "finish": 0.16
+  }
+ ],
+ "customers": {
+  "base": 8,
+  "perReputation": 0.05,
+  "max": 14,
+  "pressed": {
+   "buyers": 0.5,
+   "foil": 0.3
+  },
+  "weights": {
+   "buy": 70,
+   "offer": 9,
+   "collect": 9,
+   "chat": 12
+  },
+  "packs": [
+   1,
+   3
+  ],
+  "willing": [
+   0.92,
+   1.25
+  ],
+  "nightShare": 0.3,
+  "offerAsk": [
+   0.55,
+   1.0
+  ],
+  "collectPay": [
+   0.75,
+   1.1
+  ]
+ },
+ "foil": {
+  "realWish": 0.5,
+  "from": 3,
+  "chance": 0.65,
+  "perJob": 0.06,
+  "maxPerDay": 2,
+  "undercoverAt": 50,
+  "undercover": 0.35,
+  "feeBase": 12000,
+  "feeRate": 0.72,
+  "perfectTip": 0.2,
+  "due": [
+   2,
+   4
+  ],
+  "film": 1500,
+  "minBase": 2500,
+  "stages": [
+   {
+    "jobs": 0,
+    "axes": [
+     1,
+     1
+    ],
+    "hard": 2
+   },
+   {
+    "jobs": 4,
+    "axes": [
+     1,
+     2
+    ],
+    "hard": 4
+   },
+   {
+    "jobs": 10,
+    "axes": [
+     2,
+     3
+    ],
+    "hard": 7
+   },
+   {
+    "jobs": 20,
+    "axes": [
+     2,
+     5
+    ],
+    "hard": 12
+   }
+  ],
+  "quality": {
+   "perfect": [
+    0.97,
+    1.08
+   ],
+   "pass": [
+    0.7,
+    0.95
+   ]
+  },
+  "collector": 1.25
+ },
+ "suspicion": {
+  "stages": [
+   25,
+   50,
+   75
+  ],
+  "job": 0.55,
+  "forged": 2,
+  "quality": 3,
+  "circulate": 0.12,
+  "decay": 1.7,
+  "honest": 0.12,
+  "accepted": 22,
+  "raid": 0.25,
+  "raidDrop": 30,
+  "fine": 0.6,
+  "caught": 12,
+  "auctionCatch": 0.22,
+  "tourCatch": 0.1
+ },
+ "reputation": {
+  "perfect": 2,
+  "pass": 0.6,
+  "fail": -4,
+  "sale": 0.12,
+  "refuse": -0.3,
+  "late": -3,
+  "overprice": -0.15
+ },
+ "market": {
+  "mercy": 5,
+  "drift": 0.07,
+  "pull": 0.12,
+  "min": 0.5,
+  "max": 1.9,
+  "news": 0.35,
+  "newsDays": 3,
+  "newsShift": 0.09,
+  "wholesaler": 0.4
+ },
+ "auction": {
+  "lots": 7,
+  "days": [
+   1,
+   3
+  ],
+  "start": [
+   0.35,
+   0.72
+  ],
+  "buyNow": [
+   0.66,
+   1.28
+  ],
+  "tiers": {
+   "B": 32,
+   "A": 42,
+   "S": 26
+  },
+  "npc": [
+   0.5,
+   0.92
+  ],
+  "step": 0.06,
+  "fee": 0.05,
+  "sellDays": 3,
+  "maxListings": 4
+ },
+ "tools": [
+  {
+   "key": "film",
+   "name": "미끄럼 필름",
+   "effect": "align",
+   "step": 0.16,
+   "prices": [
+    60000,
+    180000,
+    400000
+   ]
+  },
+  {
+   "key": "pen",
+   "name": "묵직한 펜촉",
+   "effect": "trace",
+   "step": 0.14,
+   "prices": [
+    60000,
+    180000,
+    400000
+   ]
+  },
+  {
+   "key": "squeegee",
+   "name": "말랑 밀대",
+   "effect": "bubble",
+   "step": 0.16,
+   "prices": [
+    60000,
+    180000,
+    400000
+   ]
+  },
+  {
+   "key": "blade",
+   "name": "달빛 칼날",
+   "effect": "cut",
+   "step": 0.14,
+   "prices": [
+    60000,
+    180000,
+    400000
+   ]
+  },
+  {
+   "key": "lens",
+   "name": "왕눈이 돋보기",
+   "effect": "lens",
+   "step": 0.22,
+   "prices": [
+    40000,
+    120000
+   ]
+  },
+  {
+   "key": "bench",
+   "name": "넓은 작업대",
+   "effect": "bench",
+   "step": 1,
+   "prices": [
+    150000,
+    450000
+   ]
+  },
+  {
+   "key": "drawer",
+   "name": "이중 서랍",
+   "effect": "drawer",
+   "step": 0.3,
+   "prices": [
+    90000,
+    260000
+   ]
+  }
+ ],
+ "tournaments": [
+  {
+   "key": "alley",
+   "name": "동네전",
+   "from": 4,
+   "every": 3,
+   "fee": 15000,
+   "prizes": [
+    0,
+    12000,
+    32000,
+    75000
+   ],
+   "reputation": 0,
+   "level": 1
+  },
+  {
+   "key": "region",
+   "name": "지역전",
+   "from": 15,
+   "every": 7,
+   "fee": 70000,
+   "prizes": [
+    0,
+    45000,
+    130000,
+    320000
+   ],
+   "reputation": 20,
+   "level": 2
+  },
+  {
+   "key": "nation",
+   "name": "전국전",
+   "from": 40,
+   "every": 14,
+   "fee": 250000,
+   "prizes": [
+    0,
+    150000,
+    450000,
+    1100000
+   ],
+   "reputation": 40,
+   "level": 3
+  }
+ ],
+ "endings": {
+  "suspicion": 60,
+  "reputation": 60,
+  "cash": 3000000
+ },
+ "battle": {
+  "deck": 30,
+  "characters": 2,
+  "copies": 3,
+  "hand": 5,
+  "draw": 2,
+  "maxHand": 8,
+  "maxEnergy": 6,
+  "swapCost": 1,
+  "maxHeat": 6
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "backgrounds": [
+  {
+   "id": "shop_day",
+   "name": "낮의 가게"
+  },
+  {
+   "id": "shop_night",
+   "name": "밤의 작업대"
+  },
+  {
+   "id": "street",
+   "name": "가게 앞 골목"
+  },
+  {
+   "id": "hall",
+   "name": "대회장"
+  }
+ ],
+ "characters": [
+  {
+   "id": "loan_shark",
+   "name": "마 부장"
+  },
+  {
+   "id": "regular",
+   "name": "단골 오복"
+  },
+  {
+   "id": "client",
+   "name": "모자 쓴 손님"
+  },
+  {
+   "id": "inspector",
+   "name": "감별관 서린"
+  },
+  {
+   "id": "rival",
+   "name": "옆 동네 사장"
+  },
+  {
+   "id": "me",
+   "name": "나"
+  },
+  {
+   "id": "narrator",
+   "name": ""
+  }
+ ]
+}

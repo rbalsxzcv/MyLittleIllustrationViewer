@@ -1,0 +1,84 @@
+{
+ "id": "ev_0003",
+ "title": "망친 카드의 주인",
+ "status": "public",
+ "note": "실패 다음 날 항의",
+ "trigger": {
+  "type": "foil_fail"
+ },
+ "conditions": {
+  "all": []
+ },
+ "schedule": {
+  "when": "next_day",
+  "phase": "day"
+ },
+ "priority": 60,
+ "repeat": "always",
+ "background": "shop_day",
+ "start": "n1",
+ "nodes": {
+  "n1": {
+   "type": "line",
+   "speaker": "client",
+   "expression": "angry",
+   "text": "제 카드가 왜 군고구마 포장지처럼 됐죠?",
+   "next": "n2"
+  },
+  "n2": {
+   "type": "choice",
+   "options": [
+    {
+     "text": "위로금 2만 원을 더 건넨다",
+     "next": "n3",
+     "effects": [
+      {
+       "type": "money",
+       "value": -20000
+      },
+      {
+       "type": "reputation",
+       "value": 3
+      }
+     ],
+     "if": {
+      "stat": "money",
+      "op": ">=",
+      "value": 20000
+     }
+    },
+    {
+     "text": "원래 그런 질감이라고 우긴다",
+     "next": "n4",
+     "effects": [
+      {
+       "type": "reputation",
+       "value": -2
+      },
+      {
+       "type": "suspicion",
+       "value": 3
+      }
+     ]
+    }
+   ]
+  },
+  "n3": {
+   "type": "line",
+   "speaker": "client",
+   "expression": "normal",
+   "text": "…고구마는 맛있으니까 봐 드릴게요.",
+   "next": "end"
+  },
+  "n4": {
+   "type": "line",
+   "speaker": "client",
+   "expression": "angry",
+   "text": "이 얘기, 친구들한테 꼭 할 거예요.",
+   "next": "end"
+  },
+  "end": {
+   "type": "end"
+  }
+ }
+}

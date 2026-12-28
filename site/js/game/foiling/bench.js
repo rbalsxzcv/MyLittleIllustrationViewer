@@ -27,6 +27,7 @@ export function createBench({ card, rarityOf, lensZoom, lensForMouse, calm }) {
   let last = 0;
   let pointer = null;
   let revealed = [];
+  let flipped = false;
 
   function layout() {
     const w = el.clientWidth;
@@ -89,13 +90,16 @@ export function createBench({ card, rarityOf, lensZoom, lensForMouse, calm }) {
     ctx.fillRect(cx - LENS_R, cy - LENS_R, LENS_R * 2, LENS_R * 2);
     const z = view.s * lensZoom;
     ctx.setTransform(view.dpr * z, 0, 0, view.dpr * z, view.dpr * (cx - t[0] * z), view.dpr * (cy - t[1] * z));
-    const a = api.artRect();
+    const a = flipped ? { x: 0, y: 0, w: W, h: H } : api.artRect();
     ctx.save();
     ctx.beginPath();
     ctx.rect(a.x, a.y, a.w, a.h);
     ctx.clip();
     const ih = (a.w * H) / W;
-    if (img.complete && img.naturalWidth) ctx.drawImage(img, a.x, a.y + api.artY() * (a.h - ih), a.w, ih);
+    if (flipped) {
+      ctx.fillStyle = '#22304a';
+      ctx.fillRect(0, 0, W, H);
+    } else if (img.complete && img.naturalWidth) ctx.drawImage(img, a.x, a.y + api.artY() * (a.h - ih), a.w, ih);
     ctx.fillStyle = 'rgb(16 14 32 / .35)';
     ctx.fillRect(a.x, a.y, a.w, a.h);
     ctx.restore();
@@ -180,6 +184,12 @@ export function createBench({ card, rarityOf, lensZoom, lensForMouse, calm }) {
       after.setRarity(rarityOf(to.foil));
       after.setFinish(to);
       api.hide();
+    },
+    /** 앞면과 뒷면 중 작업할 쪽 */
+    side(name) {
+      flipped = name === 'back';
+      before.showBack(flipped);
+      after.showBack(flipped);
     },
     hide() { revealed = []; clip(); },
     show() { revealed = 'all'; clip(); },

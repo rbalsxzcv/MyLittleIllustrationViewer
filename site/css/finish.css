@@ -77,3 +77,55 @@
 /* 번쩍임 줄이기 */
 .is-calm .fc-dust b { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .fc-dust b { animation: none !important; } }
+
+/* ── 이펙트: 카드 전체에 떠다니는 빛 알갱이. 강하면 비스듬한 빛기둥까지 ── */
+.fc-aura { position: absolute; inset: 0; pointer-events: none; display: none; }
+.fc[data-effect] .fc-aura {
+  display: block; mix-blend-mode: screen;
+  background:
+    radial-gradient(circle, #fff6cf 0 .5cqw, transparent 1.3cqw) 4cqw 9cqw / 31cqw 37cqw,
+    radial-gradient(circle, #bfe9ff 0 .4cqw, transparent 1.1cqw) 19cqw 27cqw / 27cqw 43cqw,
+    radial-gradient(circle, #ffd0ec 0 .6cqw, transparent 1.6cqw) 11cqw 3cqw / 41cqw 33cqw;
+  opacity: calc(.3 + var(--d) * .55);
+}
+.fc[data-effect="strong"] .fc-aura {
+  background:
+    linear-gradient(112deg, transparent 30%, rgb(255 236 178 / .5) 40%, transparent 46% 54%, rgb(186 226 255 / .55) 61%, transparent 70%) calc(50% + var(--sx) * -120%) 0 / 240% 100% no-repeat,
+    radial-gradient(circle, #fff6cf 0 .8cqw, transparent 2cqw) 4cqw 9cqw / 23cqw 29cqw,
+    radial-gradient(circle, #bfe9ff 0 .7cqw, transparent 1.8cqw) 13cqw 21cqw / 19cqw 31cqw,
+    radial-gradient(circle, #ffd0ec 0 1cqw, transparent 2.6cqw) 11cqw 3cqw / 37cqw 27cqw;
+  opacity: calc(.42 + var(--d) * .55);
+}
+.fc[data-effect][data-live] .fc-aura { animation: fc-drift 9s linear infinite; }
+@keyframes fc-drift { to { background-position: 4cqw -28cqw, 19cqw -59cqw, 11cqw 36cqw; } }
+.fc[data-effect="strong"][data-live] .fc-aura { animation-name: fc-drift-strong; animation-duration: 6s; }
+@keyframes fc-drift-strong { to { background-position: calc(50% + var(--sx) * -120%) 0, 4cqw -49cqw, 13cqw -72cqw, 11cqw 30cqw; } }
+
+/* ── 뒷면: 모든 카드가 같은 그림이고 마감만 다름 ── */
+.fc-back { display: none; position: absolute; inset: 0; overflow: hidden; border-radius: inherit; isolation: isolate; background: linear-gradient(155deg, #2b3d5e, #182338 60%, #22304c); }
+.fc[data-flipped] .fc-back { display: block; }
+.fc[data-flipped] .fc-face { visibility: hidden; }
+.fc-back i { position: absolute; inset: 0; }
+/* 등불 하나와 겹친 카드 테두리 */
+.fc-back-art {
+  background:
+    radial-gradient(circle at 50% 44%, #ffe3a0 0 5cqw, #d99b3c 5.3cqw 7cqw, transparent 7.3cqw),
+    conic-gradient(from 150deg at 50% 44%, rgb(255 222 150 / .42) 0 60deg, transparent 60deg) 0 0 / 100% 88% no-repeat,
+    linear-gradient(#d99b3c 0 0) 50% 24cqw / 1cqw 32cqw no-repeat;
+}
+.fc-back-art::before, .fc-back-art::after { content: ""; position: absolute; border: .7cqw solid #d99b3c; border-radius: 3cqw; }
+.fc-back-art::before { inset: 5cqw; }
+.fc-back-art::after { inset: 8cqw; border-width: .3cqw; opacity: .6; }
+.fc-back-line, .fc-back-foil { display: none; }
+.fc:is([data-back="pattern"], [data-back="holo"]) .fc-back-line {
+  display: block; mix-blend-mode: overlay; opacity: calc(.5 + var(--d) * .4);
+  background: url(../img/foil/engrave.webp) 50% 40% / 34cqw;
+}
+.fc:is([data-back="pattern"], [data-back="holo"]) .fc-back-art { filter: brightness(1.25) saturate(1.15); }
+.fc[data-back="holo"] .fc-back-foil {
+  display: block; mix-blend-mode: color-dodge; opacity: calc(.24 + var(--d) * .6);
+  background: url(../img/foil/stars.webp) 0 0 / 44cqw, linear-gradient(115deg, #ff5a7f, #ffb838 12%, #f1f04f 24%, #4fe58c 37%, #3cc2ff 50%, #8468ff 63%, #ff5fd2 76%, #ff5a7f 88%, #ffb838) var(--px) var(--py) / 170% 170%;
+  background-blend-mode: screen, normal;
+}
+.is-calm .fc-aura { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .fc-aura { animation: none !important; } }

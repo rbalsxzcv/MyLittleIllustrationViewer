@@ -10,6 +10,22 @@ export function createRng(seed) {
   };
   return {
     next,
+    get state() { return a; }, // 저장했다가 createRng(state)로 그대로 이어감
+    int: (lo, hi) => lo + Math.floor(next() * (hi - lo + 1)),
+    chance: (p) => next() < p,
+    weighted(table) {
+      let left = next() * Object.values(table).reduce((x, y) => x + y, 0);
+      for (const k in table) if ((left -= table[k]) < 0) return k;
+      return Object.keys(table).at(-1);
+    },
+    shuffle(list) {
+      const out = [...list];
+      for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(next() * (i + 1));
+        [out[i], out[j]] = [out[j], out[i]];
+      }
+      return out;
+    },
     range: (lo, hi) => lo + next() * (hi - lo),
     sign: () => (next() < 0.5 ? -1 : 1),
     pick: (list) => list[Math.floor(next() * list.length)],

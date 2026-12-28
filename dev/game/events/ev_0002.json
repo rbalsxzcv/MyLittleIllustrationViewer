@@ -1,0 +1,89 @@
+{
+ "id": "ev_0002",
+ "title": "첫 포일링 의뢰",
+ "status": "public",
+ "note": "불법 작업의 시작",
+ "trigger": {
+  "type": "day"
+ },
+ "conditions": {
+  "all": []
+ },
+ "schedule": {
+  "when": "fixed_day",
+  "day": 2,
+  "phase": "day"
+ },
+ "priority": 80,
+ "repeat": "once",
+ "background": "shop_day",
+ "start": "n1",
+ "nodes": {
+  "n1": {
+   "type": "line",
+   "speaker": "client",
+   "expression": "normal",
+   "text": "저기… 여기, 카드에 빛도 넣어 준다면서요?",
+   "next": "n2"
+  },
+  "n2": {
+   "type": "line",
+   "speaker": "me",
+   "expression": "normal",
+   "text": "(그런 말은 한 적이 없다. 그런데 손재주가 있다는 소문은 사실이다.)",
+   "next": "n3"
+  },
+  "n3": {
+   "type": "choice",
+   "options": [
+    {
+     "text": "밤에 다시 오세요",
+     "next": "n4",
+     "effects": [
+      {
+       "type": "job",
+       "card": "g034",
+       "finish": {
+        "foil": "holo"
+       },
+       "fee": 30000,
+       "days": 3
+      },
+      {
+       "type": "flag",
+       "key": "took_first",
+       "value": true
+      }
+     ]
+    },
+    {
+     "text": "잘못 찾아오셨어요",
+     "next": "n5",
+     "effects": [
+      {
+       "type": "reputation",
+       "value": 1
+      }
+     ]
+    }
+   ]
+  },
+  "n4": {
+   "type": "line",
+   "speaker": "client",
+   "expression": "smile",
+   "text": "쉿. 저는 아무것도 못 들은 겁니다. 카드는 두고 갈게요.",
+   "next": "end"
+  },
+  "n5": {
+   "type": "line",
+   "speaker": "client",
+   "expression": "normal",
+   "text": "아, 네. 소문이라는 게 참. 혹시 마음 바뀌면 모자 쓴 사람을 찾으세요.",
+   "next": "end"
+  },
+  "end": {
+   "type": "end"
+  }
+ }
+}

@@ -1,0 +1,413 @@
+{
+ "events": [
+  {
+   "id": "ev_0001",
+   "title": "첫날의 방문",
+   "trigger": {
+    "type": "day"
+   },
+   "conditions": {
+    "all": []
+   },
+   "schedule": {
+    "when": "fixed_day",
+    "day": 1,
+    "phase": "morning"
+   },
+   "priority": 90,
+   "repeat": "once",
+   "background": "shop_day",
+   "start": "n1",
+   "nodes": {
+    "n1": {
+     "type": "line",
+     "speaker": "loan_shark",
+     "expression": "smile",
+     "text": "개업 축하해. 화분은 못 사 왔고, 대신 계약서를 사 왔어.",
+     "next": "n2"
+    },
+    "n2": {
+     "type": "line",
+     "speaker": "loan_shark",
+     "expression": "normal",
+     "text": "{debt}원. 만기는 {deadline}일째 밤. 이자는 {cycle}일마다 받으러 올게. 나, 날짜 하나는 기가 막히게 지키거든.",
+     "next": "n3"
+    },
+    "n3": {
+     "type": "choice",
+     "options": [
+      {
+       "text": "꼭 갚겠습니다",
+       "next": "n4",
+       "effects": [
+        {
+         "type": "reputation",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "text": "…화분은 안 주셔도 돼요",
+       "next": "n5",
+       "effects": [
+        {
+         "type": "flag",
+         "key": "joked_shark",
+         "value": true
+        }
+       ]
+      }
+     ]
+    },
+    "n4": {
+     "type": "line",
+     "speaker": "loan_shark",
+     "expression": "normal",
+     "text": "다들 그 말부터 하더라. 원금을 먼저 줄이면 이자도 줄어. 공짜로 알려 주는 거야.",
+     "next": "end"
+    },
+    "n5": {
+     "type": "line",
+     "speaker": "loan_shark",
+     "expression": "smile",
+     "text": "하하. 농담할 기운이 있네. 그 기운으로 원금부터 줄여. 이자가 덜 붙거든.",
+     "next": "end"
+    },
+    "end": {
+     "type": "end"
+    }
+   }
+  },
+  {
+   "id": "ev_0002",
+   "title": "첫 포일링 의뢰",
+   "trigger": {
+    "type": "day"
+   },
+   "conditions": {
+    "all": []
+   },
+   "schedule": {
+    "when": "fixed_day",
+    "day": 2,
+    "phase": "day"
+   },
+   "priority": 80,
+   "repeat": "once",
+   "background": "shop_day",
+   "start": "n1",
+   "nodes": {
+    "n1": {
+     "type": "line",
+     "speaker": "client",
+     "expression": "normal",
+     "text": "저기… 여기, 카드에 빛도 넣어 준다면서요?",
+     "next": "n2"
+    },
+    "n2": {
+     "type": "line",
+     "speaker": "me",
+     "expression": "normal",
+     "text": "(그런 말은 한 적이 없다. 그런데 손재주가 있다는 소문은 사실이다.)",
+     "next": "n3"
+    },
+    "n3": {
+     "type": "choice",
+     "options": [
+      {
+       "text": "밤에 다시 오세요",
+       "next": "n4",
+       "effects": [
+        {
+         "type": "job",
+         "card": "g034",
+         "finish": {
+          "foil": "holo"
+         },
+         "fee": 30000,
+         "days": 3
+        },
+        {
+         "type": "flag",
+         "key": "took_first",
+         "value": true
+        }
+       ]
+      },
+      {
+       "text": "잘못 찾아오셨어요",
+       "next": "n5",
+       "effects": [
+        {
+         "type": "reputation",
+         "value": 1
+        }
+       ]
+      }
+     ]
+    },
+    "n4": {
+     "type": "line",
+     "speaker": "client",
+     "expression": "smile",
+     "text": "쉿. 저는 아무것도 못 들은 겁니다. 카드는 두고 갈게요.",
+     "next": "end"
+    },
+    "n5": {
+     "type": "line",
+     "speaker": "client",
+     "expression": "normal",
+     "text": "아, 네. 소문이라는 게 참. 혹시 마음 바뀌면 모자 쓴 사람을 찾으세요.",
+     "next": "end"
+    },
+    "end": {
+     "type": "end"
+    }
+   }
+  },
+  {
+   "id": "ev_0003",
+   "title": "망친 카드의 주인",
+   "trigger": {
+    "type": "foil_fail"
+   },
+   "conditions": {
+    "all": []
+   },
+   "schedule": {
+    "when": "next_day",
+    "phase": "day"
+   },
+   "priority": 60,
+   "repeat": "always",
+   "background": "shop_day",
+   "start": "n1",
+   "nodes": {
+    "n1": {
+     "type": "line",
+     "speaker": "client",
+     "expression": "angry",
+     "text": "제 카드가 왜 군고구마 포장지처럼 됐죠?",
+     "next": "n2"
+    },
+    "n2": {
+     "type": "choice",
+     "options": [
+      {
+       "text": "위로금 2만 원을 더 건넨다",
+       "next": "n3",
+       "effects": [
+        {
+         "type": "money",
+         "value": -20000
+        },
+        {
+         "type": "reputation",
+         "value": 3
+        }
+       ],
+       "if": {
+        "stat": "money",
+        "op": ">=",
+        "value": 20000
+       }
+      },
+      {
+       "text": "원래 그런 질감이라고 우긴다",
+       "next": "n4",
+       "effects": [
+        {
+         "type": "reputation",
+         "value": -2
+        },
+        {
+         "type": "suspicion",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    },
+    "n3": {
+     "type": "line",
+     "speaker": "client",
+     "expression": "normal",
+     "text": "…고구마는 맛있으니까 봐 드릴게요.",
+     "next": "end"
+    },
+    "n4": {
+     "type": "line",
+     "speaker": "client",
+     "expression": "angry",
+     "text": "이 얘기, 친구들한테 꼭 할 거예요.",
+     "next": "end"
+    },
+    "end": {
+     "type": "end"
+    }
+   }
+  },
+  {
+   "id": "ev_0004",
+   "title": "첫 연체",
+   "trigger": {
+    "type": "interest_missed",
+    "count": 1
+   },
+   "conditions": {
+    "all": [
+     {
+      "stat": "suspicion",
+      "op": "<",
+      "value": 80
+     }
+    ]
+   },
+   "schedule": {
+    "when": "next_day",
+    "phase": "morning"
+   },
+   "priority": 90,
+   "repeat": "once",
+   "background": "shop_day",
+   "start": "n1",
+   "nodes": {
+    "n1": {
+     "type": "line",
+     "speaker": "loan_shark",
+     "expression": "normal",
+     "text": "장사는 잘되나 봐? 난 못 받았는데.",
+     "next": "n2"
+    },
+    "n2": {
+     "type": "line",
+     "speaker": "loan_shark",
+     "expression": "normal",
+     "text": "안 낸 이자는 {penalty}배로 원금에 얹었어. 내 계산기가 좀 매정해.",
+     "next": "n3"
+    },
+    "n3": {
+     "type": "choice",
+     "options": [
+      {
+       "text": "10만 원이라도 건넨다",
+       "next": "n4",
+       "effects": [
+        {
+         "type": "money",
+         "value": -100000
+        },
+        {
+         "type": "debt",
+         "value": -100000
+        }
+       ],
+       "if": {
+        "stat": "money",
+        "op": ">=",
+        "value": 100000
+       }
+      },
+      {
+       "text": "모른 척한다",
+       "next": "n5",
+       "effects": [
+        {
+         "type": "flag",
+         "key": "ignored_shark",
+         "value": true
+        },
+        {
+         "type": "reputation",
+         "value": -3
+        }
+       ]
+      }
+     ]
+    },
+    "n4": {
+     "type": "line",
+     "speaker": "loan_shark",
+     "expression": "smile",
+     "text": "성의는 접수. 남은 건 숫자로 접수할게.",
+     "next": "end"
+    },
+    "n5": {
+     "type": "line",
+     "speaker": "loan_shark",
+     "expression": "normal",
+     "text": "괜찮아. 난 가게 앞에 의자 놓고 앉아 있을게. 손님들이 궁금해하겠지.",
+     "next": "end"
+    },
+    "end": {
+     "type": "end"
+    }
+   }
+  },
+  {
+   "id": "ev_0005",
+   "title": "만기 한 달 전",
+   "trigger": {
+    "type": "day"
+   },
+   "conditions": {
+    "all": []
+   },
+   "schedule": {
+    "when": "before_deadline",
+    "days": 30,
+    "phase": "morning"
+   },
+   "priority": 90,
+   "repeat": "once",
+   "background": "shop_day",
+   "start": "n1",
+   "nodes": {
+    "n1": {
+     "type": "line",
+     "speaker": "loan_shark",
+     "expression": "normal",
+     "text": "만기까지 {days_left}일. 남은 빚 {debt}원. 달력에 동그라미 쳐 뒀어.",
+     "next": "n2"
+    },
+    "n2": {
+     "type": "choice",
+     "options": [
+      {
+       "text": "거의 다 갚았어요",
+       "next": "n3",
+       "effects": [],
+       "if": {
+        "stat": "debt",
+        "op": "<",
+        "value": 3000000
+       }
+      },
+      {
+       "text": "조금만 더 기다려 주세요",
+       "next": "n4",
+       "effects": []
+      }
+     ]
+    },
+    "n3": {
+     "type": "line",
+     "speaker": "loan_shark",
+     "expression": "smile",
+     "text": "어라, 진짜네. 좀 서운한데.",
+     "next": "end"
+    },
+    "n4": {
+     "type": "line",
+     "speaker": "loan_shark",
+     "expression": "normal",
+     "text": "기다리는 건 잘해. 만기 다음 날을 기다리는 건 못 하지만.",
+     "next": "end"
+    },
+    "end": {
+     "type": "end"
+    }
+   }
+  }
+ ]
+}

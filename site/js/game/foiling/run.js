@@ -9,14 +9,14 @@ import { createTask, kindOf } from './tasks.js';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * @param job {{card, outline, steps, rng}}
+ * @param job {{card, outline, steps, rng, boost}} boost: 도구로 넉넉해진 정도 {align, trace, bubble, cut, lens}
  * @param data {{finishes, patterns, rarityOf}}
  * @returns {{el:HTMLElement, done:Promise<object|null>, stop:() => void}} 그만두면 null
  */
-export function runJob({ card, outline, steps, rng }, { finishes, patterns, rarityOf }) {
+export function runJob({ card, outline, steps, rng, boost = {} }, { finishes, patterns, rarityOf }) {
   const total = steps.reduce((n, s) => n + s.tasks.length, 0);
   const ease = options.easy ? finishes.assist.tolerance : 1;
-  const bench = createBench({ card, rarityOf, lensZoom: finishes.lens, lensForMouse: options.lens, calm: options.calm });
+  const bench = createBench({ card, rarityOf, lensZoom: finishes.lens * (1 + (boost.lens ?? 0)), lensForMouse: options.lens, calm: options.calm });
   const title = h('h1', { tabindex: '-1' });
   const count = h('span', { class: 'run-count' });
   const clock = h('span', { class: 'run-clock' });
@@ -72,8 +72,9 @@ export function runJob({ card, outline, steps, rng }, { finishes, patterns, rari
         doneBtn.disabled = true;
         resolve({ kind, ...task.result() });
       };
+      bench.side(spec.side ?? 'front');
       bench.focus(null);
-      const task = createTask(spec, { bench, conf, ease, rng, outline, patterns, finish, say });
+      const task = createTask(spec, { bench, conf, ease: ease * (1 + (boost[spec.type] ?? 0)), rng, outline, patterns, finish, say });
       const showClock = () => (clock.textContent = limit === Infinity ? T.bench.untimed : T.bench.seconds(Math.ceil(left)));
       const refresh = () => {
         const p = task.progress();
