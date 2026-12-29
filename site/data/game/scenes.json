@@ -26,7 +26,7 @@
       "id": "loan_shark",
       "name": "마 부장",
       "images": {
-        "normal": "img/game/scenes/loan_shark-normal.webp?v=7dab8ee658",
+        "normal": "img/game/scenes/loan_shark-normal.webp?v=193288f004",
         "smile": "img/game/scenes/loan_shark-smile.webp?v=0784530afa"
       }
     },
@@ -69,9 +69,9 @@
     },
     {
       "id": "customer_1",
-      "name": "손님 1",
+      "name": "히마와리",
       "images": {
-        "normal": "img/game/scenes/customer_1-normal.webp?v=1409776b48"
+        "normal": "img/game/scenes/customer_1-normal.webp?v=6c3eef1fe9"
       }
     },
     {
@@ -83,37 +83,37 @@
     },
     {
       "id": "customer_3",
-      "name": "손님 3",
+      "name": "프렐라티",
       "images": {
-        "normal": "img/game/scenes/customer_3-normal.webp?v=3155c3800b"
+        "normal": "img/game/scenes/customer_3-normal.webp?v=cd927f1fe2"
       }
     },
     {
       "id": "customer_4",
-      "name": "손님 4",
+      "name": "하나미",
       "images": {
-        "normal": "img/game/scenes/customer_4-normal.webp?v=e9c61abeee"
+        "normal": "img/game/scenes/customer_4-normal.webp?v=e8e0224f77"
       }
     },
     {
       "id": "customer_5",
-      "name": "손님 5",
+      "name": "마코토",
       "images": {
-        "normal": "img/game/scenes/customer_5-normal.webp?v=5ec49fe066"
+        "normal": "img/game/scenes/customer_5-normal.webp?v=24984b241f"
       }
     },
     {
       "id": "customer_6",
       "name": "손님 6",
       "images": {
-        "normal": "img/game/scenes/customer_6-normal.webp?v=7d8fa703f8"
+        "normal": "img/game/scenes/customer_6-normal.webp?v=036fb08adc"
       }
     },
     {
       "id": "customer_spy",
-      "name": "수첩 든 손님",
+      "name": "사나에",
       "images": {
-        "normal": "img/game/scenes/customer_spy-normal.webp?v=630a723479"
+        "normal": "img/game/scenes/customer_spy-normal.webp?v=193288f004"
       }
     },
     {
