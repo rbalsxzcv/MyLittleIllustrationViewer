@@ -24,7 +24,7 @@
       const imports = {};
       for (const p in files) if (p.endsWith('.js')) imports['./' + p] = url(p);
       add('script', { type: 'importmap', textContent: JSON.stringify({ imports }) });
-      for (const p of ['css/card.css', 'css/finish.css', 'css/game.css', 'css/shop.css']) add('link', { rel: 'stylesheet', href: url(p) });
+      for (const p of ['css/card.css', 'css/finish.css', 'css/game.css', 'css/shop.css', 'css/counter.css']) add('link', { rel: 'stylesheet', href: url(p) });
       add('script', { type: 'module', src: url('js/game/main.js') });
     })();
   </script>

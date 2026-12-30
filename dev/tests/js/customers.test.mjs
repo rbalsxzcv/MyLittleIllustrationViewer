@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './data.mjs';
+import { T } from '../../../site/js/game/text.js';
 import { newGame, context, migrate, addCard, VERSION } from '../../../site/js/game/rules/state.js';
 import { enterPhase } from '../../../site/js/game/rules/day.js';
 import { makeCustomers, sellGoods, demandAt, orderGoods, goodsOpen, openPack } from '../../../site/js/game/rules/shop.js';
@@ -111,4 +112,17 @@ test('상품은 데이터만 늘리면 주문, 진열, 판매까지 되고, 팩�
   Object.assign(poor.s, { money: 0, stock: {} });
   enterPhase(poor);
   assert.equal(poor.s.stock.sleeve, D.balance.market.mercy);
+});
+test('손님 대사: 여섯 명 모두 상황마다 두 개 이상, 한 문장으로 짧게', () => {
+  for (let i = 1; i <= 6; i++) {
+    for (const k of ['in', 'order', 'swap', 'wrong', 'got', 'many', 'one', 'out']) {
+      const list = T.counter.voices[i][k];
+      assert.ok(list?.length >= 2, `${i} ${k}`);
+      for (const line of list) {
+        const said = line.replace('{good}', '골목 팩').replace('{first}', '심야 팩').replace('{n}', '세 개');
+        assert.ok(said.length <= 26 && !said.includes('{'), said);
+        if (k === 'order' || k === 'swap') assert.ok(line.includes('{good}') && line.includes('{n}'), line);
+      }
+    }
+  }
 });

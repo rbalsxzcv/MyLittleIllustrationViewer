@@ -1,16 +1,15 @@
-// 낮: 계산대 앞에 손님이 한 명씩
+// 낮: 사러 온 손님은 counter.js, 고를 일이 있는 손님은 여기
 import { h } from '../dom.js';
 import { T } from '../text.js';
-import { won, button, pickLine, fill, itemCard, openCard, finishParts, finishName, openSheet, toast } from '../parts.js';
-import { customer, sellGoods, buyOffer, collectBid, sellCard, goodOf } from '../rules/shop.js';
+import { won, button, pickLine, fill, itemCard, openCard, finishParts, finishName, openSheet } from '../parts.js';
+import { greet, buyOffer, collectBid, sellCard } from '../rules/shop.js';
 import { acceptFoil, quote } from '../rules/foil.js';
 import { valueOf, cardOf } from '../rules/value.js';
 import { repute, nightSlots } from '../rules/state.js';
+import { counterView } from './counter.js';
 import { customerArt } from '../scenery.js';
 import { kindOf } from '../foiling/tasks.js';
 import { play as sound } from '../sound.js';
-
-const ORDINARY = ['buy'];
 
 export function dayView(g, ui) {
   const { s, d } = g;
@@ -20,27 +19,11 @@ export function dayView(g, ui) {
     return ui.frame([h('section', { class: 'slip raid' }, h('h2', {}, talk.raid.title), h('p', {}, talk.raid.text(r.taken.length, won(r.fine))), r.taken.length ? h('p', {}, r.taken.map((c) => cardOf(d, c).name).join(', ')) : null, r.jobs ? h('p', {}, talk.raid.jobs) : null,
       button(talk.raid.ok, () => { s.raid = null; ui.go(); }, { main: true }))]);
   }
-  const c = customer(s);
+  const c = greet(s);
+  if (!c || c.kind === 'buy') return counterView(g, ui);
   const next = () => {
     s.at++;
     ui.go();
-  };
-  if (!c) {
-    const sold = s.books.filter((b) => b.kind === 'packs').reduce((n, b) => n + b.amount, 0);
-    return ui.frame([h('div', { class: 'counter is-empty' }, h('section', { class: 'panel' }, h('p', {}, s.soldOut ? (sold ? talk.soldOut : talk.empty) : talk.done), s.passed > 1 && h('p', {}, talk.passed), h('p', {}, h('b', {}, `${T.settle.kinds.packs} ${won(sold)}`))))], { foot: button(talk.close, ui.next, { main: true }) });
-  }
-
-  /** 평범한 손님은 한꺼번에. 고를 일이 있는 손님이 나오면 멈춤 */
-  const skip = () => {
-    let packs = 0;
-    const before = s.money;
-    while (customer(s) && ORDINARY.includes(customer(s).kind)) {
-      packs += sellGoods(g, customer(s));
-      s.at++;
-    }
-    sound('coin');
-    ui.go();
-    toast(talk.sum(packs, won(s.money - before)));
   };
   const say = (list, values = {}) => fill(pickLine(list, c.line), values);
   const act = (fn, name = 'coin') => () => {
@@ -51,10 +34,6 @@ export function dayView(g, ui) {
   let words;
   let extra = null;
   let actions = [];
-  if (c.kind === 'buy') {
-    words = say(c.first ? talk.swap : c.look % 3 ? talk.buy : talk.chat, { pack: goodOf(d, c.good).name, first: c.first && goodOf(d, c.first).name, n: c.n });
-    actions = [button(talk.buyBtn(c.n, won(c.n * s.price[c.good])), act(() => sellGoods(g, c)), { main: true })];
-  }
   if (c.kind === 'offer') {
     words = say(talk.offer, { ask: won(c.ask) });
     extra = deal(c.item, talk.market(won(valueOf(s, d, c.item))));
@@ -91,7 +70,7 @@ export function dayView(g, ui) {
   return ui.frame([
     h('div', { class: 'counter' },
       h('img', { class: 'customer', src: customerArt(d, c.look, { spy: c.undercover, hidden: c.kind === 'foil' && !c.undercover }), alt: '' }),
-      h('div', { class: 'counter-top' }, h('span', {}, talk.left(rest)), ORDINARY.includes(c.kind) && button(talk.skip, skip))),
+      h('div', { class: 'counter-top' }, h('span', {}, talk.left(rest)))),
     h('section', { class: 'bubble' }, h('p', { 'aria-live': 'polite' }, words), extra, h('div', { class: 'row' }, actions)),
   ], { cls: 'is-counter' });
 }

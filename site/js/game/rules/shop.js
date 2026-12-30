@@ -92,6 +92,11 @@ export function makeCustomers(g) {
 }
 
 export const customer = (s) => s.customers[s.at] ?? null;
+/** 지금 맞을 손님. 줄 물건이 없는 구매 손님은 들어오지 않음 (재고 장부가 어긋난 저장에서만) */
+export function greet(s) {
+  while (customer(s)?.kind === 'buy' && !(s.stock[customer(s).good] > 0)) s.at++;
+  return customer(s);
+}
 
 export function sellGoods(g, c) {
   const { s, d } = g;

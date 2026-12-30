@@ -2,7 +2,7 @@
 //   결말 → 진행 중인 장면 → 기다리는 장면 → 대회 중인 판 → 시간대 화면
 import { h } from './dom.js';
 import { T } from './text.js';
-import { won, button, openSheet, ask, toast, optionSwitches } from './parts.js';
+import { won, button, openSheet, ask, toast, clearToast, optionSwitches } from './parts.js';
 import { owed, nextBilling } from './rules/debt.js';
 import { enterPhase, nextPhase, endDay, suspicionStage } from './rules/day.js';
 import { begin } from './rules/events.js';
@@ -28,6 +28,7 @@ export function startGame(g, { show, save, onExit, test = false, onScene = null 
   const ui = {
     test,
     show,
+    menu,
     /** 저장. 효과를 적용한 바로 뒤에 부름 */
     commit() {
       s.rng = g.r.state;
@@ -38,11 +39,13 @@ export function startGame(g, { show, save, onExit, test = false, onScene = null 
     },
     go,
     next() {
+      clearToast();
       nextPhase(g);
       sound(s.phase === 'night' ? 'shutter' : 'bell');
       go();
     },
     endDay() {
+      clearToast();
       endDay(g);
       sound('bell');
       go();
@@ -58,7 +61,7 @@ export function startGame(g, { show, save, onExit, test = false, onScene = null 
     if (s.ended && !s.ev.active) return show(endingView(g, ui, onExit));
     if (s.ev.active) return show(sceneView(g, ui, onScene));
     if (s.tour) return show(battleView(g, ui));
-    show(VIEWS[s.phase](g, ui));
+    show(...[VIEWS[s.phase](g, ui)].flat()); // [화면, 정리 함수]를 돌려주는 화면도 있음
   }
 
   function hud() {

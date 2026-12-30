@@ -42,7 +42,7 @@ cd dev
 `TG_DATA_DIR`은 작업물만 옮기고 `site/`는 그대로이므로, 내보내기까지 시험할 때는 프로젝트를 복사해서 실행.
 
 ## 게임 (야간 포일)
-- 배포 주소의 첫 화면. 화면은 `site/index.html`(감상 화면은 `site/gallery.html`) + `site/js/game/` + `site/css/game.css`(작업대), `shop.css`(나머지). 데이터는 `site/data/game/`에만 (`cards.json`에 섞지 않음)
+- 배포 주소의 첫 화면. 화면은 `site/index.html`(감상 화면은 `site/gallery.html`) + `site/js/game/` + `site/css/game.css`(작업대), `counter.css`(낮의 계산대), `shop.css`(나머지). 데이터는 `site/data/game/`에만 (`cards.json`에 섞지 않음)
 - 규칙은 화면과 나눈 순수 함수로, 난수는 `rng.js`의 시드 난수만. `foiling/score.js`, `bubbles.js`, `guides.js`, `finish.js`는 DOM을 쓰지 않음
 - 마감 단계, 작업 순서, 판정 수치는 `finishes.json`에. JS에 레어도 이름과 수치를 쓰지 않음
 - 가로 화면 전제. 667×320, 844×390, PC 크기에서 확인하고, 세로는 `.rotate` 안내만 보임
@@ -52,6 +52,8 @@ cd dev
 - 문지르기로는 통과할 수 없어야 함 (`foiling.test.mjs`가 모든 길에서 검사). 길을 추가하면 테스트도 통과하는지 확인
 - 원본은 `dev/game/`(설정, 카드, 장면, 이벤트). `site/data/game/`의 `settings, cards, scenes, events.json`은 내보내기로만 바꿈 (둘이 다르면 `test_game`이 실패). `balance, finishes, patterns.json`은 site가 원본
 - 규칙은 `js/game/rules/`(하루, 빚, 의뢰, 경매, 이벤트)와 `js/game/battle/`. 화면(`screens/`)은 규칙 함수를 부른 뒤 `ui.commit()`으로 저장. 저장 형식을 바꾸면 `VERSION`과 `migrate`도 고침
+- 들어온 구매 손님은 반드시 하나 이상 삼. 값의 영향은 낮을 열 때 `makeCustomers`에서만 (`customers.test`가 검사)
+- 파는 물건은 `balance.json`의 `goods`에만. 상품 이름, 색, 무늬를 JS와 CSS에 쓰지 않음
 - 빚 계산은 `rules/debt.js` 한 곳. 금액과 날짜를 코드, 문구, 대사에 직접 쓰지 않음 (대사는 `{debt}` 같은 자리 표시)
 - 이벤트 효과나 카드 효과 종류를 늘리면 `gamedata.py`의 `EFFECTS`, `OPS`도 함께 (`test_game`이 비교)
 - 그림이 없는 자리는 `textImage.js`로 파일명만 보여 줌. 임시 그림이나 샘플 그림을 넣지 않음. 그림이 필요한 에셋 목록은 `assets.py`의 `missing()` 한 곳

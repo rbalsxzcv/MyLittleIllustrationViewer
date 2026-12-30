@@ -99,7 +99,10 @@ export function ask(text, yes, no) {
     const close = openSheet(text, h('div', { class: 'row' }, button(no, () => close()), button(yes, () => ((answer = true), close()), { main: true })), { onClose: () => resolve(answer) });
   });
 }
+/** 잠깐 뜨는 알림. 한 번에 하나만. 시간대가 바뀌면 clearToast로 지움 */
+export const clearToast = () => document.querySelectorAll('.toast').forEach((e) => e.remove());
 export function toast(text) {
+  clearToast();
   const e = h('div', { class: 'toast', role: 'status' }, text);
   document.body.append(e);
   setTimeout(() => e.remove(), 2600);
