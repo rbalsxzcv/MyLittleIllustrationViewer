@@ -5,9 +5,9 @@ import { won, button, itemCard, openCard, openSheet, finishName, flip, toast } f
 import { valueOf, cardOf } from '../rules/value.js';
 import { freeCards, buyTool } from '../rules/state.js';
 import { bid, buyNow, list, unlist, nextBid, buyNowChance } from '../rules/auction.js';
-import { openPack, packsOpen, dumpPrice, sellCard } from '../rules/shop.js';
+import { openPack, goodOf, goodsOpen, dumpPrice, sellCard } from '../rules/shop.js';
 import { openTours, enter, deckProblem } from '../rules/tour.js';
-import { packArt } from './morning.js';
+import { goodArt } from './morning.js';
 import { openDeck } from './book.js';
 import { play as sound } from '../sound.js';
 
@@ -46,8 +46,8 @@ export function eveningView(g, ui) {
       return [h('h2', {}, E.lots), h('ul', { class: 'lots' }, s.auction.lots.map(lot)), h('h2', {}, E.mine), mine.length ? h('ul', { class: 'lots' }, mine) : h('p', {}, E.noMine)];
     },
     packs() {
-      const have = packsOpen(g).filter((p) => s.stock[p.key]);
-      return [h('p', {}, E.packHint), have.length ? h('ul', { class: 'wares' }, have.map((p) => h('li', { class: 'ware' }, packArt(p.key), h('div', {}, h('b', {}, p.name), button(E.open(s.stock[p.key]), () => open(p.key), { main: true }))))) : h('p', { class: 'warn' }, E.noPacks)];
+      const have = goodsOpen(g).filter((p) => p.type === 'pack' && s.stock[p.key]);
+      return [h('p', {}, E.packHint), have.length ? h('ul', { class: 'wares' }, have.map((p) => h('li', { class: 'ware' }, goodArt(p), h('div', {}, h('b', {}, p.name), button(E.open(s.stock[p.key]), () => open(p.key), { main: true }))))) : h('p', { class: 'warn' }, E.noPacks)];
     },
     cards() {
       const items = freeCards(s).sort((a, b) => valueOf(s, d, b) - valueOf(s, d, a));
@@ -130,7 +130,7 @@ export function eveningView(g, ui) {
       x.el = h('button', { type: 'button', class: 'pack-card', 'aria-label': E.tap, onclick: () => (x.done ? openCard(g, item) : reveal(x)) }, view.el, x.name);
       return x;
     });
-    const close = openSheet(d.balance.packs.find((p) => p.key === key).name, h('div', { class: 'pack-open' }, h('div', { class: 'pack-cards' }, cells.map((x) => x.el)), total,
+    const close = openSheet(goodOf(d, key).name, h('div', { class: 'pack-open' }, h('div', { class: 'pack-cards' }, cells.map((x) => x.el)), total,
       h('div', { class: 'row' }, button(E.skipAll, () => cells.forEach(reveal)), s.stock[key] ? button(E.again, () => (close(), open(key)), { main: true }) : null)), { onClose: () => document.querySelector('.play') && reload() });
   }
 

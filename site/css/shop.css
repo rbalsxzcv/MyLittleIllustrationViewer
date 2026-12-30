@@ -79,12 +79,12 @@
 .ware-price { display: grid; grid-template-columns: 1fr 44px 5.6em 44px; align-items: center; gap: 6px; }
 .ware-price output { text-align: center; font-weight: 750; font-variant-numeric: tabular-nums; }
 .ware-price .btn { padding: 0; font-size: 1.2rem; }
-/* 팩 그림: 위아래가 톱니인 봉투 */
-.pack-art { position: relative; display: block; width: 76px; aspect-ratio: 5 / 7; --a: #c8502f; --b: #f0b65a; background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / .35) 46%, transparent 54%), linear-gradient(170deg, var(--b), var(--a) 62%); clip-path: polygon(0 4%, 5% 0, 10% 4%, 15% 0, 20% 4%, 25% 0, 30% 4%, 35% 0, 40% 4%, 45% 0, 50% 4%, 55% 0, 60% 4%, 65% 0, 70% 4%, 75% 0, 80% 4%, 85% 0, 90% 4%, 95% 0, 100% 4%, 100% 96%, 95% 100%, 90% 96%, 85% 100%, 80% 96%, 75% 100%, 70% 96%, 65% 100%, 60% 96%, 55% 100%, 50% 96%, 45% 100%, 40% 96%, 35% 100%, 30% 96%, 25% 100%, 20% 96%, 15% 100%, 10% 96%, 5% 100%, 0 96%); }
-.pack-art.is-night { --a: #1d2c55; --b: #6b6fc0; }
+/* 팩 그림: 위아래가 톱니인 봉투. 색(--a, --b)과 무늬(data-mark)는 balance.json의 look */
+.pack-art { position: relative; display: block; width: 76px; aspect-ratio: 5 / 7; background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / .35) 46%, transparent 54%), linear-gradient(170deg, var(--b), var(--a) 62%); clip-path: polygon(0 4%, 5% 0, 10% 4%, 15% 0, 20% 4%, 25% 0, 30% 4%, 35% 0, 40% 4%, 45% 0, 50% 4%, 55% 0, 60% 4%, 65% 0, 70% 4%, 75% 0, 80% 4%, 85% 0, 90% 4%, 95% 0, 100% 4%, 100% 96%, 95% 100%, 90% 96%, 85% 100%, 80% 96%, 75% 100%, 70% 96%, 65% 100%, 60% 96%, 55% 100%, 50% 96%, 45% 100%, 40% 96%, 35% 100%, 30% 96%, 25% 100%, 20% 96%, 15% 100%, 10% 96%, 5% 100%, 0 96%); }
 .pack-art i { position: absolute; inset: 9% 0 auto; height: 3px; background: rgb(0 0 0 / .2); box-shadow: 0 82px 0 rgb(0 0 0 / .2); }
-.pack-art b { position: absolute; left: 22%; top: 30%; width: 56%; aspect-ratio: 1; background: #fff4d2; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
-.pack-art.is-night b { border-radius: 50%; clip-path: circle(50%); background: radial-gradient(circle at 72% 38%, transparent 44%, #ffe7a3 46%); }
+.pack-art b { position: absolute; left: 22%; top: 30%; width: 56%; aspect-ratio: 1; }
+.pack-art[data-mark="star"] b { background: #fff4d2; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.pack-art[data-mark="moon"] b { border-radius: 50%; clip-path: circle(50%); background: radial-gradient(circle at 72% 38%, transparent 44%, #ffe7a3 46%); }
 
 /* ── 낮: 계산대 ── */
 .is-counter .play-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0; padding: 0; overflow: hidden; }

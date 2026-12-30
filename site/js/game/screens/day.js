@@ -2,7 +2,7 @@
 import { h } from '../dom.js';
 import { T } from '../text.js';
 import { won, button, pickLine, fill, itemCard, openCard, finishParts, finishName, openSheet, toast } from '../parts.js';
-import { customer, sellPacks, buyOffer, collectBid, sellCard, packOf } from '../rules/shop.js';
+import { customer, sellGoods, buyOffer, collectBid, sellCard, goodOf } from '../rules/shop.js';
 import { acceptFoil, quote } from '../rules/foil.js';
 import { valueOf, cardOf } from '../rules/value.js';
 import { repute, nightSlots } from '../rules/state.js';
@@ -35,7 +35,7 @@ export function dayView(g, ui) {
     let packs = 0;
     const before = s.money;
     while (customer(s) && ORDINARY.includes(customer(s).kind)) {
-      packs += sellPacks(g, customer(s));
+      packs += sellGoods(g, customer(s));
       s.at++;
     }
     sound('coin');
@@ -52,8 +52,8 @@ export function dayView(g, ui) {
   let extra = null;
   let actions = [];
   if (c.kind === 'buy') {
-    words = say(c.first ? talk.swap : c.look % 3 ? talk.buy : talk.chat, { pack: packOf(d, c.good).name, first: c.first && packOf(d, c.first).name, n: c.n });
-    actions = [button(talk.buyBtn(c.n, won(c.n * s.price[c.good])), act(() => sellPacks(g, c)), { main: true })];
+    words = say(c.first ? talk.swap : c.look % 3 ? talk.buy : talk.chat, { pack: goodOf(d, c.good).name, first: c.first && goodOf(d, c.first).name, n: c.n });
+    actions = [button(talk.buyBtn(c.n, won(c.n * s.price[c.good])), act(() => sellGoods(g, c)), { main: true })];
   }
   if (c.kind === 'offer') {
     words = say(talk.offer, { ask: won(c.ask) });

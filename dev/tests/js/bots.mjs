@@ -1,7 +1,7 @@
 // 전략 봇: 같은 규칙 함수로 만기까지 플레이. 실력(점수 분포, 대회 승률)은 전략마다 정함
 import { newGame, context, nightSlots, freeCards, buyTool } from '../../../site/js/game/rules/state.js';
 import { enterPhase, nextPhase, endDay, repay } from '../../../site/js/game/rules/day.js';
-import { orderPacks, packsOpen, sellPacks, buyOffer, collectBid, sellCard, packOf } from '../../../site/js/game/rules/shop.js';
+import { orderGoods, goodsOpen, sellGoods, buyOffer, collectBid, sellCard, goodOf } from '../../../site/js/game/rules/shop.js';
 import { valueOf } from '../../../site/js/game/rules/value.js';
 import { acceptFoil, finishFoil } from '../../../site/js/game/rules/foil.js';
 import { bid, buyNow, list, nextBid } from '../../../site/js/game/rules/auction.js';
@@ -24,10 +24,10 @@ export const STRATEGIES = {
 };
 
 function restock(g) {
-  for (const p of packsOpen(g)) {
-    const want = p.key === packsOpen(g)[0].key ? 18 : 8;
+  for (const p of goodsOpen(g)) {
+    const want = p.key === goodsOpen(g)[0].key ? 18 : 8;
     const n = Math.min(want - (g.s.stock[p.key] ?? 0), Math.floor(g.s.money / p.wholesale));
-    if (n > 0) orderPacks(g, p.key, n);
+    if (n > 0) orderGoods(g, p.key, n);
   }
 }
 
@@ -50,7 +50,7 @@ export function runBot(d, plan, seed) {
     if (s.phase === 'day') {
       for (; s.at < s.customers.length; s.at++) {
         const c = s.customers[s.at];
-        if (c.kind === 'buy') sellPacks(g, c);
+        if (c.kind === 'buy') sellGoods(g, c);
         if (c.kind === 'offer' && plan.auction && s.money > RESERVE + c.ask && c.ask < valueOf(s, d, c.item) * 0.75) buyOffer(g, c);
         if (c.kind === 'collect') {
           const b = collectBid(g, c);

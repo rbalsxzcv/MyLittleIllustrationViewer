@@ -2,7 +2,7 @@
 import { PHASES, earn, repute, suspect, toolStep, removeCard, inDeck } from './state.js';
 import { accrue, closeDay, interestDue, owed, pay, isBillingDay } from './debt.js';
 import { valueOf, forgeryRisk } from './value.js';
-import { makeCustomers, moveMarket } from './shop.js';
+import { makeCustomers, moveMarket, goodsOpen } from './shop.js';
 import { fillLots, runAuction } from './auction.js';
 import { expireJobs } from './foil.js';
 import { fire, takeDue } from './events.js';
@@ -16,9 +16,9 @@ export function enterPhase(g) {
     s.books = [];
     s.notes = [];
     if (s.day > 1) moveMarket(g);
-    // 돈도 팩도 없으면 도매상이 남은 팩을 두고 감 (아무것도 못 하는 날이 이어지지 않게)
-    const cheap = d.balance.packs[0];
-    s.mercy = s.money < cheap.wholesale && !Object.values(s.stock).some((n) => n > 0);
+    // 돈도 물건도 없으면 도매상이 가장 싼 물건을 두고 감 (아무것도 못 하는 날이 이어지지 않게)
+    const cheap = goodsOpen(g).reduce((a, p) => (p.wholesale < a.wholesale ? p : a));
+    s.mercy = s.money < cheap.wholesale && !Object.values(s.stock).some((n) => n > 0) && cheap.key;
     if (s.mercy) s.stock[cheap.key] = d.balance.market.mercy;
     fire(g, 'day', {});
   }

@@ -91,9 +91,9 @@ export const T = {
   menu: { title: '메뉴', close: '닫기', save: '저장 파일로 내보내기', book: '도감', cards: '내 카드', deck: '덱 고치기', toTitle: '첫 화면으로', mute: '소리 끄기', owned: '가진 카드', genuine: '진짜 조합', forged: '없는 조합', unknown: '아직 못 봄', combos: (n, m) => `${n}/${m}가지 발견`, forgedEmpty: '밤에 작업하면 채워져요.' },
   morning: {
     title: '가게 문 열기 전', stock: (n) => `진열 ${n}개`, wholesale: '도매가', price: '파는 값', order: (n) => `+${n}`, open: '문 열기',
-    hint: ['싸다고 소문나서 손님이 늘고, 여러 개씩 사 갈 거예요', '적당한 값이에요', '손님이 조금 줄고, 덜 사 갈 거예요', '이 값이면 손님이 꽤 줄고, 한두 개만 사 갈 거예요', '가격표만 보고 거의 다 지나갈 거예요'], from: (n) => `${n}일차부터 들어와요`, none: '진열이 비었어요. 팩을 주문하세요.', newsTitle: '오늘의 소식',
+    hint: ['싸다고 소문나서 손님이 늘고, 여러 개씩 사 갈 거예요', '적당한 값이에요', '손님이 조금 줄고, 덜 사 갈 거예요', '이 값이면 손님이 꽤 줄고, 한두 개만 사 갈 거예요', '가격표만 보고 거의 다 지나갈 거예요'], from: (n) => `${n}일차부터 들어와요`, none: '진열이 비었어요. 팔 물건을 주문하세요.', newsTitle: '오늘의 소식',
     news: { up: [(c) => `${c} 카드를 찾는 사람이 늘었어요`, (c) => `이번 주 대회 우승 덱은 ${c}였대요`], down: [(c) => `${c} 카드가 한꺼번에 풀렸어요`, (c) => `${c}은(는) 이제 유행이 지났다는 말이 돌아요`] }, common: '공용', quiet: '조용한 아침이에요.', tours: (n) => `오늘 저녁 ${n} 접수`,
-    mercy: (n) => `도매상이 팔다 남은 팩 ${n}개를 문 앞에 두고 갔어요. "갚지 마. 부담스러우니까."`,
+    mercy: (name, n) => `도매상이 팔다 남은 ${name} ${n}개를 문 앞에 두고 갔어요. "갚지 마. 부담스러우니까."`,
     pressed: '밀린 이자 때문에 마 부장이 가게 앞에 앉아 있어요. 손님이 줄어요.',
   },
   day: {
@@ -121,7 +121,7 @@ export const T = {
   deck: { title: '덱', done: '이 덱으로', count: (n, m) => `${n}/${m}장`, inDeck: '덱에 든 카드', rest: '넣을 수 있는 카드', add: '넣기', remove: '빼기', fakeWarn: '가짜 카드가 들어 있으면 대회 접수에서 걸릴 수 있어요.', all: '전체' },
   night: { title: '셔터를 내렸다', slots: (n, m) => `오늘 밤 작업 ${n}/${m}`, jobs: '맡은 의뢰', none: '맡은 의뢰가 없어요.', work: '작업하기', dueLeft: (n) => (n > 0 ? `${n}일 남음` : '오늘까지'), own: '내 카드 작업', ownHint: '내 카드에 직접 포일을 입혀 비싸게 팔 수 있어요. 대신 가짜가 돌아다니면 의심이 올라요.', film: (m) => `필름값 ${m}`, sleep: '불 끄기', tired: '대회에 다녀와서 손이 떨려요. 오늘은 쉬어요.', lost: '카드가 못 쓰게 됐어요.', choose: '고르기', cancel: '그만두기' },
   settle: {
-    title: '정산', income: '들어온 돈', outcome: '나간 돈', none: '없음', kinds: { packs: '팩 판매', order: '팩 주문', buy: '카드 매입', card: '카드 판매', foil: '포일 의뢰', film: '필름', auction: '경매 판매', bid: '경매 입찰', refund: '입찰금 반환', rent: '가게세', tool: '도구', tour: '대회', event: '이런저런 일', fine: '벌금', repay: '빚 갚기' },
+    title: '정산', income: '들어온 돈', outcome: '나간 돈', none: '없음', kinds: { packs: '상품 판매', order: '상품 주문', buy: '카드 매입', card: '카드 판매', foil: '포일 의뢰', film: '필름', auction: '경매 판매', bid: '경매 입찰', refund: '입찰금 반환', rent: '가게세', tool: '도구', tour: '대회', event: '이런저런 일', fine: '벌금', repay: '빚 갚기' },
     notes: { outbid: (c) => `${c}: 다른 사람이 더 높이 불렀어요`, won: (c) => `${c}: 낙찰받았어요`, sold: (c, p) => `${c}: ${p}에 팔렸어요`, unsold: (c) => `${c}: 안 팔려서 돌아왔어요`, caught: (c) => `${c}: 가짜로 들통나 빼앗겼어요`, late: (c) => `${c}: 기한을 넘겨 의뢰를 잃었어요` },
     debt: '남은 빚', principal: '원금', interest: '쌓인 이자', billing: '오늘은 이자일이에요. 안 내면 이자가 {penalty}배가 되어 원금에 붙어요.', nextBill: (n) => `다음 이자일까지 ${n}일`, last: '오늘이 만기예요. 1원이라도 남으면 끝이에요.',
     forecast: (m) => `더 안 갚으면 만기에 ${m}`, saved: (m) => `지금 내면 이자 ${m}을 아껴요`, pay: (m) => `${m} 갚기`, onlyInterest: '이자만', half: '가진 돈 절반', all: '전부', amount: '갚을 돈', end: '하루 마치기', lastEnd: '셔터를 닫는다', confirm: '이자를 안 내고 하루를 마칠까요?', confirmYes: '안 내고 마치기', confirmNo: '돌아가기',

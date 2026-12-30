@@ -7,13 +7,16 @@
   }
  },
  "rent": 6000,
- "packs": [
+ "goods": [
   {
    "key": "street",
+   "type": "pack",
    "name": "골목 팩",
    "wholesale": 3000,
    "fair": 5000,
    "from": 1,
+   "share": 70,
+   "look": { "a": "#c8502f", "b": "#f0b65a", "mark": "star" },
    "slots": [
     "C",
     "C",
@@ -29,10 +32,13 @@
   },
   {
    "key": "night",
+   "type": "pack",
    "name": "심야 팩",
    "wholesale": 6400,
    "fair": 10400,
    "from": 12,
+   "share": 30,
+   "look": { "a": "#1d2c55", "b": "#6b6fc0", "mark": "moon" },
    "slots": [
     "C",
     "B",
@@ -75,7 +81,6 @@
    1.15,
    1.45
   ],
-  "nightShare": 0.3,
   "offerAsk": [
    0.55,
    1.0

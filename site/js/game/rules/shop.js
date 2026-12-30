@@ -1,15 +1,16 @@
-// 가게 하루: 도매, 손님, 팩, 시세, 소식
+// 가게 하루: 도매, 손님, 상품, 팩, 시세, 소식
 import { cardOf, valueOf, marketOf, forgeryRisk } from './value.js';
 import { addCard, earn, repute, suspect, freeCards, removeCard } from './state.js';
 import { fire } from './events.js';
 import { wish, quote } from './foil.js';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-export const packOf = (d, key) => d.balance.packs.find((p) => p.key === key);
-export const packsOpen = (g) => g.d.balance.packs.filter((p) => g.s.day >= p.from);
+export const goodOf = (d, key) => d.balance.goods.find((p) => p.key === key);
+/** 팔 수 있는 상품. 뜯을 수 있는 것은 type이 pack인 것만 */
+export const goodsOpen = (g) => g.d.balance.goods.filter((p) => g.s.day >= p.from);
 
-export function orderPacks(g, key, n) {
-  const cost = packOf(g.d, key).wholesale * n;
+export function orderGoods(g, key, n) {
+  const cost = goodOf(g.d, key).wholesale * n;
   if (n <= 0 || cost > g.s.money) return false;
   g.s.stock[key] = (g.s.stock[key] ?? 0) + n;
   earn(g, 'order', -cost);
@@ -33,12 +34,12 @@ function makeBuyer(g, left) {
   const { s, d, r } = g;
   const b = d.balance.customers;
   const at = (p) => demandAt(d, s.price[p.key] / p.fair);
-  const open = packsOpen(g);
-  const first = open.length > 1 && r.chance(b.nightShare) ? open.at(-1) : open[0];
-  const stocked = open.filter((p) => left[p.key] > 0);
-  const good = left[first.key] > 0 ? first : stocked[0];
+  const pick = (list) => goodOf(d, r.weighted(Object.fromEntries(list.map((p) => [p.key, p.share]))));
+  const first = pick(goodsOpen(g));
+  const stocked = goodsOpen(g).filter((p) => left[p.key] > 0);
+  const good = left[first.key] > 0 || !stocked.length ? first : pick(stocked);
   const mood = r.next();
-  if (!good) {
+  if (!stocked.length) {
     if (mood < at(first).enter) s.soldOut = true;
     return null;
   }
@@ -92,7 +93,7 @@ export function makeCustomers(g) {
 
 export const customer = (s) => s.customers[s.at] ?? null;
 
-export function sellPacks(g, c) {
+export function sellGoods(g, c) {
   const { s, d } = g;
   const n = Math.min(c.n, s.stock[c.good] ?? 0);
   if (!n) return 0;
@@ -143,11 +144,11 @@ function genuineItem(g, card, chance) {
 }
 /** 팩 하나의 내용물 (마지막 칸이 좋은 카드 자리) */
 export function rollPack(g, key) {
-  const p = packOf(g.d, key);
+  const p = goodOf(g.d, key);
   return p.slots.map((slot) => (slot === 'roll' ? genuineItem(g, rollCard(g, g.r.weighted(p.roll)), p.finish) : genuineItem(g, rollCard(g, slot), 0)));
 }
 export function openPack(g, key) {
-  if (!g.s.stock[key]) return null;
+  if (!g.s.stock[key] || goodOf(g.d, key).type !== 'pack') return null;
   g.s.stock[key]--;
   return rollPack(g, key).map((x) => addCard(g, x));
 }

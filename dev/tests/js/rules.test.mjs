@@ -5,7 +5,7 @@ import { createDebt, accrue, pay, owed, closeDay, scenarios, simulate, outlook }
 import { newGame, context, migrate, addCard, buyTool, freeCards, PHASES } from '../../../site/js/game/rules/state.js';
 import { enterPhase, nextPhase, endDay, repay, endingKey } from '../../../site/js/game/rules/day.js';
 import { valueOf, genuineCombo, forgeryRisk } from '../../../site/js/game/rules/value.js';
-import { makeCustomers, rollPack, sellPacks, buyOffer, packOf, openPack } from '../../../site/js/game/rules/shop.js';
+import { makeCustomers, rollPack, sellGoods, buyOffer, goodOf, openPack } from '../../../site/js/game/rules/shop.js';
 import { addJob, finishFoil, acceptFoil, quote, wish, depthOk } from '../../../site/js/game/rules/foil.js';
 import { bid, buyNow, list, fillLots, runAuction, buyNowChance, nextBid } from '../../../site/js/game/rules/auction.js';
 import { fire, takeDue, begin, next, currentNode, check, apply } from '../../../site/js/game/rules/events.js';
@@ -96,7 +96,7 @@ test('값은 축별 가산의 합으로 정해지고, 진짜 조합인지 가려
   assert.ok(forgeryRisk(D, it({ foil: 'holo', text: 'particle' }, false)) > forgeryRisk(D, it({ foil: 'holo' }, false)) + 0.4);
 });
 test('팩: 뜯어서 되팔면 평균은 손해지만 대박은 있음', () => {
-  for (const p of D.balance.packs) {
+  for (const p of D.balance.goods.filter((x) => x.type === 'pack')) {
     const g = game();
     let sum = 0;
     let best = 0;
@@ -313,12 +313,12 @@ test('도구: 돈이 모자라면 못 사고, 끝까지 올리면 더 없음', (
 test('재고보다 많이 팔지 않음', () => {
   const g = game();
   g.s.stock.street = 1;
-  assert.equal(sellPacks(g, { good: 'street', n: 3 }), 1);
-  assert.equal(sellPacks(g, { good: 'street', n: 3 }), 0);
+  assert.equal(sellGoods(g, { good: 'street', n: 3 }), 1);
+  assert.equal(sellGoods(g, { good: 'street', n: 3 }), 0);
   assert.equal(openPack(g, 'street'), null);
   assert.equal(buyOffer(g, { ask: 1e9 }), false);
   assert.equal(freeCards(g.s).length, 0);
-  assert.ok(packOf(D, 'street'));
+  assert.ok(goodOf(D, 'street'));
 });
 
 test('돈도 팩도 없으면 아침에 도매상이 팩을 두고 감', () => {
@@ -328,8 +328,8 @@ test('돈도 팩도 없으면 아침에 도매상이 팩을 두고 감', () => {
   s.money = 0;
   for (const k of Object.keys(s.stock)) s.stock[k] = 0;
   enterPhase(g);
-  assert.equal(s.stock[d.balance.packs[0].key], d.balance.market.mercy);
+  assert.equal(s.stock[d.balance.goods[0].key], d.balance.market.mercy);
   s.opened = false;
   enterPhase(g);
-  assert.equal(s.stock[d.balance.packs[0].key], d.balance.market.mercy, '팩이 있으면 더 주지 않음');
+  assert.equal(s.stock[d.balance.goods[0].key], d.balance.market.mercy, '팩이 있으면 더 주지 않음');
 });

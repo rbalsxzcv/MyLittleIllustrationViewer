@@ -15,7 +15,7 @@ export function newGame(data, { seed, settings = data.settings, starter = 'ember
     day: 1, phase: 'morning', opened: false,
     money: settings.startMoney, reputation: b.start.reputation, suspicion: b.start.suspicion,
     debt: createDebt(settings),
-    stock: { ...b.start.stock }, price: Object.fromEntries(b.packs.map((p) => [p.key, p.fair])),
+    stock: { ...b.start.stock }, price: Object.fromEntries(b.goods.map((p) => [p.key, p.fair])),
     cards: [], nextId: 1, deck: [],
     tools: Object.fromEntries(b.tools.map((t) => [t.key, 0])),
     tired: false, jobs: [], customers: [], at: 0, passed: 0, soldOut: false, foilsTonight: 0,

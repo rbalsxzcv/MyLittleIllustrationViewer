@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './data.mjs';
 import { newGame, context, migrate, addCard, VERSION } from '../../../site/js/game/rules/state.js';
-import { makeCustomers, sellPacks, demandAt } from '../../../site/js/game/rules/shop.js';
+import { enterPhase } from '../../../site/js/game/rules/day.js';
+import { makeCustomers, sellGoods, demandAt, orderGoods, goodsOpen, openPack } from '../../../site/js/game/rules/shop.js';
 
 const D = load();
 const RATIOS = [0.8, 0.92, 1, 1.1, 1.25, 1.5, 2];
@@ -23,7 +24,7 @@ const days = (n, o) => Array.from({ length: n }, (_, i) => open(i + 1, o));
 test('어떤 값이어도 재고가 있으면 들어온 구매 손님은 모두 하나 이상 삼', () => {
   for (const x of RATIOS) {
     for (const g of days(400, { stock: { street: 99, night: 99 }, price: { street: x, night: x }, day: 20 })) {
-      for (const c of buyers(g)) assert.ok(sellPacks(g, c) >= 1 && c.n <= D.balance.customers.most, `${x}배`);
+      for (const c of buyers(g)) assert.ok(sellGoods(g, c) >= 1 && c.n <= D.balance.customers.most, `${x}배`);
     }
   }
 });
@@ -40,7 +41,7 @@ test('값이 오르면 손님 수와 한 사람이 사는 개수가 줄어듦', 
   assert.ok(demandAt(D, 9).enter === D.balance.customers.demand.at(-1).enter && demandAt(D, 0.1).enter === 1);
 });
 test('하루 이익은 적정가 근처에서 가장 큼', () => {
-  const p = D.balance.packs[0];
+  const p = D.balance.goods[0];
   const gain = (x) => demandAt(D, x).enter * demandAt(D, x).count * (p.fair * x - p.wholesale);
   const all = Array.from({ length: 61 }, (_, i) => 0.8 + i * 0.02);
   const best = all.reduce((a, b) => (gain(b) > gain(a) ? b : a));
@@ -56,7 +57,7 @@ test('비싸서 지나친 사람은 비쌀 때만 셈', () => {
 });
 test('재고가 모자라면 있는 만큼, 떨어지면 그 뒤 손님은 오지 않음', () => {
   for (const g of days(200, { stock: { street: 3 } })) {
-    const sold = buyers(g).reduce((n, c) => n + sellPacks(g, c), 0);
+    const sold = buyers(g).reduce((n, c) => n + sellGoods(g, c), 0);
     assert.ok(sold <= 3 && (sold === 3 || !g.s.soldOut));
     assert.equal(g.s.stock.street, 3 - sold);
   }
@@ -84,4 +85,30 @@ test('예전 저장: 낮 도중이어도 이어짐', () => {
   assert.deepEqual([s.v, s.at, s.passed, s.soldOut], [VERSION, 0, 0, true]);
   assert.deepEqual(s.customers, [{ ...old, kind: 'buy', good: 'street', n: 3 }, { ...old, kind: 'collect' }, { ...old, kind: 'buy', good: 'street', n: 1, first: 'night' }]);
   assert.deepEqual(migrate(JSON.parse(JSON.stringify(s)), D), s, '한 번 바꾼 저장은 그대로');
+});
+test('상품은 데이터만 늘리면 주문, 진열, 판매까지 되고, 팩이 아니면 뜯을 수 없음', () => {
+  const cap = { key: 'sleeve', type: 'supply', name: '시험용 슬리브', wholesale: 1000, fair: 1800, from: 1, share: 60, look: { a: '#345', b: '#9ab', mark: 'star' } };
+  const data = { ...D, balance: { ...D.balance, goods: [...D.balance.goods, cap] } };
+  const g = open(1, { data, stock: {} });
+  assert.equal(g.s.price.sleeve, cap.fair);
+  assert.ok(goodsOpen(g).includes(cap) && orderGoods(g, 'sleeve', 10));
+  assert.equal(g.s.stock.sleeve, 10);
+  assert.equal(openPack(g, 'sleeve'), null);
+  const money = g.s.money;
+  makeCustomers(g);
+  assert.ok(buyers(g).length && buyers(g).every((c) => c.good === 'sleeve'));
+  const n = buyers(g).reduce((k, c) => k + sellGoods(g, c), 0);
+  assert.equal(g.s.money, money + n * cap.fair);
+  assert.equal(g.s.stock.sleeve, 10 - n);
+  // 예전 저장에 없던 상품도 값이 채워짐
+  assert.equal(migrate(JSON.parse(JSON.stringify(open(1).s)), data).price.sleeve, cap.fair);
+  // 수요 비중대로 셋 다 팔림
+  const all = days(300, { data, stock: { street: 99, night: 99, sleeve: 99 }, day: 20 }).flatMap(buyers);
+  const share = (k) => all.filter((c) => c.good === k).length / all.length;
+  assert.ok(Math.abs(share('sleeve') - 60 / 160) < 0.05 && Math.abs(share('street') - 70 / 160) < 0.05, `${share('sleeve')}`);
+  // 빈털터리에게는 가장 싼 물건을 두고 감
+  const poor = context(newGame(data, { seed: 1 }), data);
+  Object.assign(poor.s, { money: 0, stock: {} });
+  enterPhase(poor);
+  assert.equal(poor.s.stock.sleeve, D.balance.market.mercy);
 });
