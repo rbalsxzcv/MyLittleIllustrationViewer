@@ -3,22 +3,22 @@
     {
       "id": "shop_day",
       "name": "낮의 가게",
-      "image": "img/game/scenes/shop_day.webp?v=544299fa3e"
+      "image": "img/game/scenes/shop_day.webp?v=81c52ab0ed"
     },
     {
       "id": "shop_night",
       "name": "밤의 작업대",
-      "image": "img/game/scenes/shop_night.webp?v=fbd55e115d"
+      "image": "img/game/scenes/shop_night.webp?v=cfd90a9617"
     },
     {
       "id": "street",
       "name": "가게 앞 골목",
-      "image": "img/game/scenes/street.webp?v=8455855d71"
+      "image": "img/game/scenes/street.webp?v=ef3b6a558f"
     },
     {
       "id": "hall",
       "name": "대회장",
-      "image": "img/game/scenes/hall.webp?v=1ffea4b838"
+      "image": "img/game/scenes/hall.webp?v=7cd0ae234b"
     }
   ],
   "characters": [
@@ -26,7 +26,7 @@
       "id": "loan_shark",
       "name": "마 부장",
       "images": {
-        "normal": "img/game/scenes/loan_shark-normal.webp?v=193288f004",
+        "normal": "img/game/scenes/loan_shark-normal.webp?v=1b1b915a2a",
         "smile": "img/game/scenes/loan_shark-smile.webp?v=0784530afa"
       }
     },
@@ -34,7 +34,7 @@
       "id": "regular",
       "name": "단골 오복",
       "images": {
-        "normal": "img/game/scenes/regular-normal.webp?v=8a46cdc49b"
+        "normal": "img/game/scenes/regular-normal.webp?v=249f9b4234"
       }
     },
     {
@@ -50,14 +50,14 @@
       "id": "inspector",
       "name": "감별관 서린",
       "images": {
-        "normal": "img/game/scenes/inspector-normal.webp?v=90e5ab163a"
+        "normal": "img/game/scenes/inspector-normal.webp?v=6520b04b3a"
       }
     },
     {
       "id": "rival",
       "name": "옆 동네 사장",
       "images": {
-        "normal": "img/game/scenes/rival-normal.webp?v=7cb2f418fb"
+        "normal": "img/game/scenes/rival-normal.webp?v=e17d8a06f7"
       }
     },
     {
@@ -71,28 +71,28 @@
       "id": "customer_1",
       "name": "히마와리",
       "images": {
-        "normal": "img/game/scenes/customer_1-normal.webp?v=6c3eef1fe9"
+        "normal": "img/game/scenes/customer_1-normal.webp?v=7b83bbc680"
       }
     },
     {
       "id": "customer_2",
       "name": "손님 2",
       "images": {
-        "normal": "img/game/scenes/customer_2-normal.webp?v=46ac0c677b"
+        "normal": "img/game/scenes/customer_2-normal.webp?v=0fa04be3cf"
       }
     },
     {
       "id": "customer_3",
       "name": "프렐라티",
       "images": {
-        "normal": "img/game/scenes/customer_3-normal.webp?v=cd927f1fe2"
+        "normal": "img/game/scenes/customer_3-normal.webp?v=6e619c46d9"
       }
     },
     {
       "id": "customer_4",
       "name": "하나미",
       "images": {
-        "normal": "img/game/scenes/customer_4-normal.webp?v=e8e0224f77"
+        "normal": "img/game/scenes/customer_4-normal.webp?v=02299fe868"
       }
     },
     {
@@ -106,14 +106,14 @@
       "id": "customer_6",
       "name": "손님 6",
       "images": {
-        "normal": "img/game/scenes/customer_6-normal.webp?v=036fb08adc"
+        "normal": "img/game/scenes/customer_6-normal.webp?v=294db3b318"
       }
     },
     {
       "id": "customer_spy",
       "name": "사나에",
       "images": {
-        "normal": "img/game/scenes/customer_spy-normal.webp?v=193288f004"
+        "normal": "img/game/scenes/customer_spy-normal.webp?v=d6c5bb40c3"
       }
     },
     {
