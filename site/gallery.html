@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>게임</title>
-  <meta name="description" content="카드 가게와 밤의 포일 작업대">
-  <meta name="theme-color" content="#15110f">
+  <title>포일 카드</title>
+  <meta name="description" content="빛에 따라 반응하는 포일 카드 모음">
+  <meta name="theme-color" content="#1c2624">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-  <style>html { background: #15110f; color: #f1e7d3; }</style>
+  <style>html { background: #1c2624; color: #eef1ea; }</style>
 </head>
 <body>
-  <main id="app"></main>
-  <noscript>게임을 하려면 자바스크립트를 켜 주세요.</noscript>
+  <main id="app" aria-live="polite"></main>
+  <noscript>카드를 보려면 자바스크립트를 켜 주세요.</noscript>
   <script>
     // 배포할 때마다 바뀌는 버전 값을 먼저 받아서, 모든 CSS · JS · JSON 주소에 ?v=를 붙임 (예전 캐시 방지)
     (async () => {
@@ -22,8 +22,8 @@
       const imports = {};
       for (const p in files) if (p.endsWith('.js')) imports['./' + p] = url(p);
       add('script', { type: 'importmap', textContent: JSON.stringify({ imports }) });
-      for (const p of ['css/card.css', 'css/finish.css', 'css/game.css', 'css/shop.css']) add('link', { rel: 'stylesheet', href: url(p) });
-      add('script', { type: 'module', src: url('js/game/main.js') });
+      for (const p of ['css/card.css', 'css/app.css']) add('link', { rel: 'stylesheet', href: url(p) });
+      add('script', { type: 'module', src: url('js/app.js') });
     })();
   </script>
 </body>
