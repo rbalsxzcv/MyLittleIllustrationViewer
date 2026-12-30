@@ -61,11 +61,10 @@ export function counterView(g, ui) {
   const root = h('section', { class: 'shop', onpointerdown: hurry },
     h('div', { class: 'shop-in' },
       h('div', { class: 'scene-art' },
-        h('div', { class: 'shop-bg', style: `background-image:url("${url}")` }), queue, h('div', { class: 'sign', hidden: true }, C.closed), face,
-        h('div', { class: 'shop-bg is-front', style: `background-image:url("${url}")` }), cash),
+        h('div', { class: 'shop-bg', style: `background-image:url("${url}")` }), queue, h('div', { class: 'sign', hidden: true }, C.closed), face),
       wall, say, heard,
       button(T.hud.menu, ui.menu, { cls: 'shop-menu' }),
-      h('div', { class: 'ledge' }, rack, mat, side)));
+      h('div', { class: 'ledge' }, rack, mat, h('div', { class: 'register' }, cash), side)));
 
   function rumor() {
     openSheet(C.rumorTitle, h('dl', { class: 'help' },
