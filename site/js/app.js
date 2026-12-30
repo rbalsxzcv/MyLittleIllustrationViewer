@@ -1,5 +1,5 @@
 // 감상 화면. 서버 없이 정적 파일만으로 동작하고, 화면 상태는 모두 주소의 쿼리에 있음
-//   ./                                목록
+//   gallery.html                      목록
 //   ?card=card_0001&r=holo            카드 크게 보기
 //   ?card=card_0001&view=compare      모든 레어도 비교
 import { loadRarities, siteUrl } from './rarities.js';

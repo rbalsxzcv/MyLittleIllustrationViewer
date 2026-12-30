@@ -58,7 +58,7 @@ export function publishTab(root) {
     pushBox.replaceChildren(
       g.unpushed.length ? commitList(g.unpushed) : h('p', { class: 'muted' }, '올릴 커밋이 없어요.'),
       !g.hasRemote && h('p', { class: 'error' }, '원격 저장소(origin)가 없어요. README의 GitHub Pages 배포를 먼저 진행해 주세요.') || '',
-      g.branch !== 'main' ? h('p', { class: 'note' }, `지금 브랜치는 ${g.branch || '(없음)'}예요. 감상 화면은 main에 푸시했을 때만 배포돼요.`) : '',
+      !['main', 'night-foil-game'].includes(g.branch) ? h('p', { class: 'note' }, `지금 브랜치는 ${g.branch || '(없음)'}예요. 게임과 감상 화면은 main이나 night-foil-game에 푸시했을 때만 배포돼요.`) : '',
       h('button', { class: 'btn primary', disabled: !g.unpushed.length || !g.hasRemote || !g.branch, onclick: () => push(g) }, 'GitHub에 푸시…'),
     );
   }
@@ -101,7 +101,7 @@ export function publishTab(root) {
 
   root.append(h('div', { class: 'steps' },
     h('section', { class: 'card' }, h('h2', {}, '감상 화면으로 내보내기'), h('p', { class: 'muted small' }, '공개로 표시한 카드의 그림과 이름, 레어도만 site 폴더로 복사해요. 콘티와 프롬프트는 들어가지 않아요.'), exportBox,
-      h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: runExport }, '내보내기'), h('a', { class: 'btn', href: '/site/', target: '_blank' }, '감상 화면 열기'))),
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: runExport }, '내보내기'), h('a', { class: 'btn', href: '/site/gallery.html', target: '_blank' }, '감상 화면 열기'))),
     h('section', { class: 'card' }, h('h2', {}, '바뀐 파일 확인하고 커밋'), filesBox),
     h('section', { class: 'card' }, h('h2', {}, '푸시'), pushBox, log)));
   refresh();

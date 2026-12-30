@@ -83,7 +83,7 @@ export function gamePreview(onScene) {
     send(message) {
       ready = false;
       waiting = message;
-      frame.src = `/site/game.html?preview=${Date.now()}`;
+      frame.src = `/site/?preview=${Date.now()}`;
     },
     get ready() { return ready; },
   };

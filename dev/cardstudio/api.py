@@ -124,7 +124,7 @@ def web(path):
 
 @app.get("/site/<path:path>")
 def site(path):
-    """감상 화면과 공용 카드 컴포넌트 (배포되는 파일 그대로)"""
+    """게임, 감상 화면과 공용 카드 컴포넌트 (배포되는 파일 그대로)"""
     return send_from_directory(config.SITE, path)
 
 

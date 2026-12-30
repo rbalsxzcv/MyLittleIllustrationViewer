@@ -91,6 +91,11 @@ class RealSiteTest(unittest.TestCase):
             self.assertNotIn("/api/", text, p)
             self.assertNotRegex(text, r"""(?:src|href)=["']/|from ['"]/|url\(\s*["']?/|https?://(?!www\.w3\.org)""", p)
 
+    def test_first_page_is_the_game(self):
+        site = DEV.parent / "site"
+        self.assertIn("js/game/main.js", (site / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("js/app.js", (site / "gallery.html").read_text(encoding="utf-8"))
+
     def test_every_rarity_has_css(self):
         site = DEV.parent / "site"
         for r in json.loads((site / "rarities.json").read_text(encoding="utf-8")):
