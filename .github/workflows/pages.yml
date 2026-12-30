@@ -1,10 +1,10 @@
-# main이나 night-foil-game에 푸시하면 site/ 폴더만 GitHub Pages에 배포 (첫 화면은 게임)
+# main에 푸시하면 site/ 폴더만 GitHub Pages에 배포 (첫 화면은 게임)
 # 저장소 Settings → Pages → Source가 "GitHub Actions"여야 함. "Deploy from a branch"면 README가 첫 화면으로 나옴
 name: 게임 배포
 
 on:
   push:
-    branches: [main, night-foil-game]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

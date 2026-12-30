@@ -30,6 +30,7 @@
 - `tools/stamp.py`, `tools/check_site.py`는 Actions에서도 도니 표준 라이브러리만 사용. `site/version.json`은 생성물 (gitignore)
 - 서버는 `127.0.0.1`에만. Host 검사와 `X-Card-Studio` 헤더 검사 유지. 키, 키 경로와 파일 이름, 프로젝트 ID를 응답이나 로그에 넣지 않음
 - Vertex AI 키는 `dev/secrets/`의 JSON 하나 (`vertexkey.py`). 이 폴더에서 git에 올리는 것은 `README.md`뿐. 키 파일을 열어 보거나 출력하지 않음
+- 브랜치는 `main` 하나만 씀. 새 브랜치를 만들지 않고 `main`에 바로 커밋
 - 푸시는 사용자가 확인했을 때만. 커밋은 `site/`만
 
 ## 테스트

@@ -58,7 +58,7 @@ export function publishTab(root) {
     pushBox.replaceChildren(
       g.unpushed.length ? commitList(g.unpushed) : h('p', { class: 'muted' }, '올릴 커밋이 없어요.'),
       !g.hasRemote && h('p', { class: 'error' }, '원격 저장소(origin)가 없어요. README의 GitHub Pages 배포를 먼저 진행해 주세요.') || '',
-      !['main', 'night-foil-game'].includes(g.branch) ? h('p', { class: 'note' }, `지금 브랜치는 ${g.branch || '(없음)'}예요. 게임과 감상 화면은 main이나 night-foil-game에 푸시했을 때만 배포돼요.`) : '',
+      g.branch !== 'main' ? h('p', { class: 'note' }, `지금 브랜치는 ${g.branch || '(없음)'}예요. 게임과 감상 화면은 main에 푸시했을 때만 배포돼요.`) : '',
       h('button', { class: 'btn primary', disabled: !g.unpushed.length || !g.hasRemote || !g.branch, onclick: () => push(g) }, 'GitHub에 푸시…'),
     );
   }
