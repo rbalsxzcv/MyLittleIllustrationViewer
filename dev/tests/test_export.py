@@ -91,6 +91,11 @@ class RealSiteTest(unittest.TestCase):
             self.assertNotIn("/api/", text, p)
             self.assertNotRegex(text, r"""(?:src|href)=["']/|from ['"]/|url\(\s*["']?/|https?://(?!www\.w3\.org)""", p)
 
+    def test_first_page_is_the_game(self):
+        site = DEV.parent / "site"
+        self.assertIn("js/game/main.js", (site / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("js/app.js", (site / "gallery.html").read_text(encoding="utf-8"))
+
     def test_every_rarity_has_css(self):
         site = DEV.parent / "site"
         for r in json.loads((site / "rarities.json").read_text(encoding="utf-8")):
@@ -138,6 +143,24 @@ class GitTest(Base):
         self.assertEqual(gitops.status()["unpushed"], [])
         with self.assertRaises(ValueError):
             gitops.commit_site("빈 커밋")
+
+    def test_key_file_is_never_committed_or_pushed(self):
+        key = '{"private_key"' + ': "-----BEGIN PRIVATE KEY-----"}'
+        leak = self.tmp / "site" / "아무 이름.json"
+        leak.write_text(key, encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "키로 보이는"):
+            gitops.commit_site("카드")
+        leak.unlink()
+        # 다른 폴더에 직접 커밋한 뒤 지웠어도 기록에 남으므로 막아야 함
+        (self.tmp / "my-project-1a2b.json").write_text(key)
+        self.git("add", "my-project-1a2b.json")
+        self.git("commit", "-qm", "실수")
+        self.git("rm", "-q", "my-project-1a2b.json")
+        self.git("commit", "-qm", "지움")
+        before = self.git("ls-remote", "origin", "main")
+        with self.assertRaisesRegex(ValueError, "키로 보이는"):
+            gitops.push(True, gitops.status()["unpushed"][0]["hash"])
+        self.assertEqual(self.git("ls-remote", "origin", "main"), before)
 
     def test_outside_changes_are_reported(self):
         (self.tmp / "README.md").write_text("b")

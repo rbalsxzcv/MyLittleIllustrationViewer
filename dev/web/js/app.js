@@ -7,8 +7,13 @@ import { createTab } from './tabs/create.js';
 import { cardsTab } from './tabs/cards.js';
 import { publishTab } from './tabs/publish.js';
 import { settingsTab } from './tabs/settings.js';
+import { gameSettingsTab } from './tabs/gameSettings.js';
+import { gameCardsTab } from './tabs/gameCards.js';
+import { eventsTab } from './tabs/events.js';
+import { assetsTab } from './tabs/assets.js';
+import { scenesTab } from './tabs/scenes.js';
 
-const TABS = [['create', '카드 만들기', createTab], ['cards', '카드 관리', cardsTab], ['publish', '배포', publishTab], ['settings', '설정', settingsTab]];
+const TABS = [['create', '카드 만들기', createTab], ['cards', '카드 관리', cardsTab], ['gamecards', '게임 카드', gameCardsTab], ['events', '이벤트', eventsTab], ['scenes', '배경 · 인물', scenesTab], ['assets', '일괄 생성', assetsTab], ['gamesettings', '게임 설정', gameSettingsTab], ['publish', '배포', publishTab], ['settings', '설정', settingsTab]];
 const nav = document.getElementById('tabs');
 const main = document.getElementById('main');
 
@@ -16,7 +21,7 @@ function renderStatus() {
   const { ai, comfy, rmbg, git } = state.status;
   const chip = (ok, text, title) => h('span', { class: ['chip', ok ? 'ok' : 'warn'], title }, text);
   document.getElementById('status').replaceChildren(
-    ai.forcedMock ? chip(false, '모의 모드', 'TG_MOCK=1: LLM과 ComfyUI를 부르지 않아요') : chip(!ai.mock && ai.aiPrompt, ai.mock ? 'LLM 설정 없음' : ai.aiPrompt ? ai.textModel : 'AI 작성 꺼짐', 'dev/.env에 Vertex AI 설정을 넣으면 LLM이 프롬프트를 써요'),
+    ai.forcedMock ? chip(false, '모의 모드', 'TG_MOCK=1: LLM과 ComfyUI를 부르지 않아요') : chip(!ai.mock && ai.aiPrompt, ai.mock ? 'LLM 키 없음' : ai.aiPrompt ? ai.textModel : 'AI 작성 꺼짐', ai.keyProblem || 'LLM이 콘티를 프롬프트로 바꿔요'),
     chip(!!comfy.model, comfy.model || 'ComfyUI 모델 미설정', comfy.url),
     chip(rmbg.installed && !rmbg.error, rmbg.installed && !rmbg.error ? '인물 마스크: RMBG' : '인물 마스크 없음', rmbg.error || (rmbg.installed ? rmbg.model : 'requirements-rmbg.txt를 설치하면 인물 마스크를 만들어요')),
     git.available ? h('span', { class: 'chip' }, `git: ${git.branch}`) : '',

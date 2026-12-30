@@ -4,17 +4,28 @@
 torch / transformers가 없거나 불러오기에 실패하면 '간단 모드'(단색 배경 지우기)로 처리하고 method='simple'을 돌려줍니다.
 카드 그림은 배경이 복잡해서 간단 모드의 마스크는 쓰지 않습니다 (cards.py 참고).
 
+torch는 서버가 아니라 따로 띄운 프로세스 하나의 메인 스레드에서만 씁니다 (_run_in_worker).
+Windows + Python 3.15 + torch 2.14에서는 torch를 처음 불러온 스레드가 아닌 곳에서 쓰면 프로세스째 죽는데,
+Flask는 요청마다 새 스레드를 쓰기 때문입니다. 나눠 두면 torch가 죽어도 서버는 계속 켜져 있습니다.
+
 ※ BRIA RMBG 모델은 비상업 라이선스입니다. 상업적으로 쓰려면 BRIA와 별도 계약이 필요합니다.
 """
 import importlib.util
+import multiprocessing
+import os
+import signal
 import threading
+from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 
 from PIL import Image, ImageFilter
 
 from . import config, images
 
 _lock = threading.Lock()
-_state = {"model": None, "kind": None, "error": None, "tried": False, "device": None}
+_pool = None
+_state = {"loaded": False, "error": None, "device": None}  # 서버 쪽: 화면에 보여 줄 상태
+_worker = {"model": None, "kind": None, "error": None, "tried": False, "device": None}  # 누끼 프로세스 쪽: 불러온 모델
 
 
 def libs_installed():
@@ -24,45 +35,79 @@ def libs_installed():
 def status():
     return {
         "installed": libs_installed(),
-        "loaded": _state["model"] is not None,
+        "loaded": _state["loaded"],
         "model": config.RMBG_MODEL,
         "device": _state["device"],
         "error": _state["error"],
     }
 
 
+def _init_worker():
+    """누끼 프로세스 시작: Ctrl + C는 서버가 처리하고, 서버가 강제로 꺼지면 같이 꺼짐 (그래픽 메모리를 붙잡지 않게)"""
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    parent = multiprocessing.parent_process()
+    threading.Thread(target=lambda: (parent.join(), os._exit(0)), daemon=True).start()
+
+
+def _run_in_worker(fn, *args):
+    """누끼 프로세스의 메인 스레드에서 실행. 프로세스가 죽었으면 버리고 다음 요청 때 새로 띄움"""
+    global _pool
+    with _lock:
+        if _pool is None:
+            _pool = ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn"), initializer=_init_worker)
+        pool = _pool
+    try:
+        return pool.submit(fn, *args).result()
+    except BrokenProcessPool:
+        with _lock:
+            if _pool is pool:
+                _pool = None
+        pool.shutdown(wait=False)
+        _state["loaded"] = False
+        raise RuntimeError("배경 제거 프로세스가 갑자기 꺼졌어요. 다시 시도하면 새로 켜요") from None
+
+
+def _rmbg_mask(img):
+    """RMBG로 전경 마스크 계산 → 원본(img)과 정확히 같은 크기의 L 마스크 (쓸 수 없으면 None)"""
+    if not libs_installed():
+        _state["error"] = "torch/transformers 미설치 → 간단 모드 사용"
+        return None
+    mask, state = _run_in_worker(_worker_mask, img)
+    _state.update(state)
+    return mask
+
+
+# ── 아래 _load, _worker_mask는 누끼 프로세스 안에서만 실행 ──
 def _load():
     """모델을 처음 쓸 때 한 번만 불러옴 (몇 초~수십 초 걸릴 수 있음)"""
-    with _lock:
-        if _state["model"] is not None or _state["tried"]:
-            return _state["model"]
-        _state["tried"] = True
-        if not libs_installed():
-            _state["error"] = "torch/transformers 미설치 → 간단 모드 사용"
-            return None
-        try:
-            import torch
+    if _worker["model"] is not None or _worker["tried"]:
+        return _worker["model"]
+    _worker["tried"] = True
+    # transformers 5의 병렬 불러오기는 Windows + Python 3.15에서 프로세스째 죽음 (접근 위반) → 차례로 불러옴
+    os.environ.setdefault("HF_DEACTIVATE_ASYNC_LOAD", "1")
+    try:
+        import torch
 
-            device = "cuda" if torch.cuda.is_available() else "cpu"
-            model_id = config.RMBG_MODEL
-            if "1.4" in model_id:
-                from transformers import pipeline
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        model_id = config.RMBG_MODEL
+        if "1.4" in model_id:
+            from transformers import pipeline
 
-                _state["model"] = pipeline("image-segmentation", model=model_id, trust_remote_code=True, device=0 if device == "cuda" else -1)
-                _state["kind"] = "pipeline"
-            else:
-                from transformers import AutoModelForImageSegmentation
+            _worker["model"] = pipeline("image-segmentation", model=model_id, trust_remote_code=True, device=0 if device == "cuda" else -1)
+            _worker["kind"] = "pipeline"
+        else:
+            from transformers import AutoModelForImageSegmentation
 
-                model = AutoModelForImageSegmentation.from_pretrained(model_id, trust_remote_code=True)
-                model.to(device).eval()
-                _state["model"] = model
-                _state["kind"] = "rmbg2"
-            _state["device"] = device
-            _state["error"] = None
-        except Exception as e:  # 모델 다운로드 실패, 라이선스 미동의 등
-            _state["error"] = f"RMBG 불러오기 실패: {e}"
-            _state["model"] = None
-        return _state["model"]
+            model = AutoModelForImageSegmentation.from_pretrained(model_id, trust_remote_code=True)
+            model.to(device).eval()
+            _worker["model"] = model
+            _worker["kind"] = "rmbg2"
+        _worker["device"] = device
+        _worker["error"] = None
+    except Exception as e:  # 모델 다운로드 실패, 라이선스 미동의 등
+        _worker["error"] = f"RMBG 불러오기 실패: {e}"
+        _worker["model"] = None
+    return _worker["model"]
 
 
 def _as_mask(out):
@@ -82,12 +127,15 @@ def _upscale_mask(mask, size):
     return Image.fromarray(np.clip(np.rint(f), 0, 255).astype(np.uint8), mode="L")
 
 
-def _rmbg_mask(img):
-    """RMBG로 전경 마스크 계산 → 원본(img)과 정확히 같은 크기의 L 마스크"""
+def _worker_mask(img):
+    """returns: (L 마스크 또는 None, 서버에 알려 줄 상태)"""
     model = _load()
-    if model is None:
-        return None
-    if _state["kind"] == "pipeline":
+    mask = _predict(model, img) if model is not None else None
+    return mask, {"loaded": model is not None, "error": _worker["error"], "device": _worker["device"]}
+
+
+def _predict(model, img):
+    if _worker["kind"] == "pipeline":
         return _upscale_mask(_as_mask(model(img, return_mask=True)), img.size)
 
     import numpy as np
@@ -101,7 +149,7 @@ def _rmbg_mask(img):
             transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
         ]
     )
-    tensor = transform(img.convert("RGB")).unsqueeze(0).to(_state["device"])
+    tensor = transform(img.convert("RGB")).unsqueeze(0).to(_worker["device"])
     with torch.no_grad():
         pred = model(tensor)[-1].sigmoid().cpu()[0].squeeze()
     # 8비트로 줄이기 전에 실수(0~255) 그대로 확대 → 계단/띠 없이 부드러운 가장자리

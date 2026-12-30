@@ -4,6 +4,7 @@ import { api, tryApi } from '../api.js';
 import { reloadCards } from '../state.js';
 import { promptStep } from '../promptStep.js';
 import { jobPanel } from '../jobPanel.js';
+import { FOR_GAME } from './gameCards.js';
 
 const FIELDS = [
   ['name', '카드 이름', 1, true, '카드에 표시할 이름. 그림에는 글자로 그리지 않아요'],
@@ -51,8 +52,15 @@ export function createTab(root, { select }) {
   const empty = () => right.replaceChildren(h('div', { class: 'empty' }, '왼쪽에 콘티를 적고 그림을 그리면 여기에서 검토해요.'));
   const show = (job) => {
     history.replaceState(null, '', `#create/${job.id}`);
-    right.replaceChildren(jobPanel(job, { onChange: listJobs, onApproved: async () => { await tryApi(reloadCards); listJobs(); } }).el);
+    right.replaceChildren(jobPanel(job, { onChange: listJobs, onApproved: async (card) => { await tryApi(reloadCards); listJobs(); linkGame(card); } }).el);
   };
+  /** 게임 카드 탭에서 넘어온 콘티면, 승인한 그림을 그 카드에 연결 */
+  async function linkGame(card) {
+    const want = JSON.parse(localStorage.getItem(FOR_GAME) || 'null');
+    if (want?.name !== card.name || !(await tryApi(() => api.put(`/api/game/cards/${want.id}`, { art: card.id })))) return;
+    localStorage.removeItem(FOR_GAME);
+    toast(`게임 카드 '${want.name}'에 연결했어요`, 'success', 5000);
+  }
   const step = promptStep({
     getInput,
     generate: async (gen) => {

@@ -1,8 +1,8 @@
 """LLM(Vertex AI Gemini) 글 생성 + 모의 모드.
 
-인증: GOOGLE_APPLICATION_CREDENTIALS(서비스 계정 키 파일 경로) 또는 gcloud 로그인.
+인증: dev/secrets/에 넣은 서비스 계정 키(JSON). 프로젝트 ID도 그 파일에서 읽습니다 (vertexkey.py).
 키 내용과 경로, 프로젝트 ID는 화면이나 로그에 내보내지 않습니다.
-Vertex 설정이 없으면 기본 태그로 프롬프트를 만들고, TG_MOCK=1이면 그림도 가짜로 만듭니다.
+키가 없으면 기본 태그로 프롬프트를 만들고, TG_MOCK=1이면 그림도 가짜로 만듭니다.
 """
 import hashlib
 import io
@@ -10,9 +10,10 @@ import json
 import random
 import threading
 
-from . import config
+from . import config, vertexkey
 
 _client = None
+_client_key = None  # _client를 만든 키. 폴더의 키가 바뀌면 다시 만듦
 _lock = threading.Lock()
 
 
@@ -21,32 +22,37 @@ class GenError(Exception):
 
 
 def is_mock():
-    return not config.vertex_configured()
+    return config.FORCE_MOCK or vertexkey.load()[0] is None
 
 
 def status():
-    return {"mock": is_mock(), "forcedMock": config.FORCE_MOCK, "textModel": config.TEXT_MODEL}
+    return {"mock": is_mock(), "forcedMock": config.FORCE_MOCK, "textModel": config.TEXT_MODEL, "keyProblem": vertexkey.load()[1]}
 
 
 def _get_client():
-    global _client
+    global _client, _client_key
+    key, problem = vertexkey.load()
+    if problem:
+        raise GenError(problem)
     with _lock:
-        if _client is None:
+        if _client is None or _client_key != key:
             try:
                 from google import genai
+                from google.oauth2 import service_account
             except ImportError as e:
                 raise GenError("google-genai 패키지가 설치되지 않았어요 (pip install -r requirements.txt)") from e
-            _client = genai.Client(vertexai=True, project=config.GCP_PROJECT, location=config.GCP_LOCATION)
+            try:
+                cred = service_account.Credentials.from_service_account_info(key, scopes=["https://www.googleapis.com/auth/cloud-platform"])
+            except Exception:  # noqa: BLE001 (원래 오류에는 키 내용이 섞일 수 있어 옮기지 않음)
+                raise GenError("dev/secrets 폴더의 키 파일이 손상됐어요. Google Cloud 콘솔에서 새 키를 받아 주세요") from None
+            _client = genai.Client(vertexai=True, credentials=cred, project=key["project_id"], location=config.GCP_LOCATION)
+            _client_key = key
         return _client
 
 
 def _safe(e):
     """오류 문구에서 프로젝트 ID와 키 경로 가리기"""
-    s = str(e)
-    for secret in (config.GCP_PROJECT, config.env("GOOGLE_APPLICATION_CREDENTIALS")):
-        if secret:
-            s = s.replace(secret, "***").replace(secret.replace("\\", "\\\\"), "***")
-    return s[:600]
+    return vertexkey.hide(str(e))[:600]
 
 
 def generate_json(prompt):
@@ -78,7 +84,7 @@ def parse_json_text(text):
 
 
 # ─────────────────────────────────────────────────────────
-# 모의 모드: Pillow로 그린 가짜 장면
+# 모의 모드: 파일명만 적은 그림
 # ─────────────────────────────────────────────────────────
 def _font(size):
     from PIL import ImageFont
@@ -95,34 +101,18 @@ def _font(size):
         return ImageFont.load_default()
 
 
-def mock_image(prompt, size, label, person, salt=0):
-    """배경이 있는 장면(+ 인물) → PNG 바이트. salt: 같은 프롬프트로 다시 뽑을 때 다른 그림"""
+def mock_image(size, *lines):
+    """단색 바탕에 파일명만 적은 그림 → PNG 바이트"""
     from PIL import Image, ImageDraw
 
-    rnd = random.Random(int(hashlib.sha1(f"{prompt}|{salt}".encode("utf-8")).hexdigest()[:8], 16))
     w, h = size
-    hue = lambda lo=60, hi=230: tuple(rnd.randint(lo, hi) for _ in range(3))  # noqa: E731
-    top, bottom = hue(30, 160), hue(120, 250)
-    img = Image.new("RGB", size)
+    img = Image.new("RGB", size, (201, 205, 213))
     d = ImageDraw.Draw(img)
-    for y in range(h):
-        t = y / max(1, h - 1)
-        d.line([(0, y), (w, y)], fill=tuple(round(top[i] * (1 - t) + bottom[i] * t) for i in range(3)))
-    r = w * rnd.uniform(0.09, 0.16)
-    sx, sy = w * rnd.uniform(0.15, 0.85), h * rnd.uniform(0.1, 0.25)
-    d.ellipse((sx - r, sy - r, sx + r, sy + r), fill=(255, 244, 205))
-    for k in range(3):  # 산
-        base, c = h * (0.62 + k * 0.12), tuple(max(0, v - 45 * (k + 1)) for v in bottom)
-        pts = [(0, h)] + [(w * i / 6, base - rnd.uniform(0, h * 0.16)) for i in range(7)] + [(w, h)]
-        d.polygon(pts, fill=c)
-    if person:
-        d.bitmap((0, 0), mock_mask(size).convert("L"), fill=hue(90, 235))
-        cx = w / 2
-        d.ellipse((cx - w * 0.115, h * 0.2, cx + w * 0.115, h * 0.38), fill=(255, 224, 200))
-        d.pieslice((cx - w * 0.135, h * 0.175, cx + w * 0.135, h * 0.38), 180, 360, fill=hue(40, 200))
-        for s in (-1, 1):
-            d.ellipse((cx + s * w * 0.05 - 8, h * 0.29, cx + s * w * 0.05 + 8, h * 0.315), fill=(40, 30, 60))
-    d.text((w * 0.05, h * 0.06), f"MOCK · {label}", fill=(255, 255, 255), font=_font(max(14, w // 26)))
+    d.rectangle((0, 0, w - 1, h - 1), outline=(91, 98, 112), width=max(4, w // 80))
+    font = _font(w // 14)
+    while font.size > 12 and max(d.textlength(x, font=font) for x in lines) > w * 0.88:
+        font = _font(font.size - 4)
+    d.multiline_text((w / 2, h / 2), "\n".join(lines), fill=(38, 43, 54), font=font, anchor="mm", align="center", spacing=w // 40)
     buf = io.BytesIO()
     img.save(buf, "PNG")
     return buf.getvalue()

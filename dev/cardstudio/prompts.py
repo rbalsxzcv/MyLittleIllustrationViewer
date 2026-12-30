@@ -25,6 +25,19 @@ CARD_RULES = """ASSET: portrait (2:3) illustration for a collectible foil card �
 - Follow the requested composition (camera distance, angle, gaze) and mood literally when they are given; otherwise choose ones that tell the story best.
 - Never put text, letters, a logo, a frame or a border in the picture. The card name is only a hint about the subject: never write it as text to draw."""
 
+BACKGROUND_RULES = """ASSET: wide landscape (16:9) background for a visual-novel style game scene. Characters and a text box are drawn over it by the app.
+- One place seen from eye level, with a clear floor or counter. Keep the middle and the lower third calm and uncluttered; put the interesting details at the sides and in the upper half. A thin strip at the top and bottom may be cropped on wide screens.
+- Even, readable lighting that matches the requested time of day. Fill the whole picture edge to edge.
+- Never put text, letters, signs with writing, a logo, a frame or a border in the picture. The name is only a hint: never write it as text to draw."""
+
+CHARACTER_RULES = """ASSET: one game character standing alone.
+- Upper body from the waist up, facing the viewer, whole head and both shoulders inside the picture with empty space above the head.
+- Simple background.
+- Clean silhouette and even lighting. Follow the requested expression exactly.
+- Never put text, letters, a logo, a frame or a border in the picture. The name is only a hint: never write it as text to draw."""
+
+KIND_RULES = {"background": BACKGROUND_RULES, "character": CHARACTER_RULES}
+
 PERSON_RULES = """- This card HAS people. Start with the correct count tag (1girl / 1boy / 2girls / 1girl, 1boy ...) and describe exactly the people requested. NEVER write 'no humans'.
 - Keep the requested hair, eyes, outfit, expression and props; do not add other people unless the scene asks for them."""
 
@@ -113,12 +126,12 @@ def brief(inp):
     return "\n".join(lines)
 
 
-def writer_prompt(inp, style, reasons=(), previous=None):
-    text = f"""You are a prompt engineer for an image generation model. The request is a storyboard note (usually in Korean) for one original card illustration.
+def writer_prompt(inp, style, reasons=(), previous=None, kind="card"):
+    text = f"""You are a prompt engineer for an image generation model. The request is a storyboard note (usually in Korean) for one original {"card illustration" if kind == "card" else "game image"}.
 
 {ANIMA_RULES}
 
-{CARD_RULES}
+{KIND_RULES.get(kind, CARD_RULES)}
 {PERSON_RULES if has_person(inp) else SCENERY_RULES}
 
 These tags are added automatically after your prompt, so do not repeat them and do not contradict them:
@@ -138,7 +151,7 @@ REQUEST:
 _MALE = re.compile(r"남자|남성|소년|청년|왕자|아저씨|할아버지|\b(boy|man|male)\b", re.I)
 
 
-def template_prompt(inp, reasons=()):
+def template_prompt(inp, reasons=(), kind="card"):
     """LLM 없이 만드는 프롬프트 (번역은 못 함) → (prompt, negative)"""
     person = has_person(inp)
     if person:
@@ -147,6 +160,10 @@ def template_prompt(inp, reasons=()):
         base = "detailed background, cinematic lighting, depth of field"
     else:
         head, base = "no humans, scenery", "detailed background, cinematic lighting, depth of field"
+    if kind == "character":
+        base = "upper body, standing, looking at viewer, simple background, even lighting"
+    elif kind == "background":
+        base = "wide open space, eye level, detailed background, soft lighting"
     prompt = merge_tags(head, *(inp.get(k) or "" for k, _ in FIELDS), base)
     if reasons:
         prompt += ". Fix these problems: " + "; ".join(reasons)

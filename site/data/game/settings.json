@@ -1,0 +1,8 @@
+{
+  "principal": 5000000,
+  "startMoney": 400000,
+  "deadline": 90,
+  "cycle": 30,
+  "rate": 15,
+  "penalty": 1.5
+}

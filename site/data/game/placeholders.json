@@ -1,0 +1,5 @@
+{
+  "cards": [
+    { "id": "sample_knight", "name": "연습 카드", "file": "practice.webp", "mask": "img/game/sample-knight-mask.webp" }
+  ]
+}

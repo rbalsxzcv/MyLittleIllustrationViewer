@@ -10,7 +10,7 @@ from contextlib import contextmanager
 
 from flask import Flask, abort, jsonify, request, send_file, send_from_directory
 
-from . import cards, comfy, config, cutout, export, genai, gitops, images, imaging, jobs, settings, store
+from . import assets, cards, comfy, config, cutout, export, gamedata, genai, gitops, images, imaging, jobs, settings, store
 from .genai import GenError
 
 app = Flask(__name__, static_folder=None)
@@ -72,8 +72,13 @@ def text(data, key, limit, label=None):
     return value
 
 
-def card_input(data):
+def card_input(data, kind="card"):
     data = data if isinstance(data, dict) else {}
+    if kind == "background":  # 배경에는 사람을 그리지 않음
+        data = {**data, "person": ""}
+    if kind == "character":
+        text(data, "person", 1000, "인물")
+        data = {"scene": "단조로운 배경, 혼자 서 있음", **{k: v for k, v in data.items() if v}}
     return {
         "name": text(data, "name", 40, "카드 이름"),
         "person": text(data, "person", 1000),
@@ -119,7 +124,7 @@ def web(path):
 
 @app.get("/site/<path:path>")
 def site(path):
-    """감상 화면과 공용 카드 컴포넌트 (배포되는 파일 그대로)"""
+    """게임, 감상 화면과 공용 카드 컴포넌트 (배포되는 파일 그대로)"""
     return send_from_directory(config.SITE, path)
 
 
@@ -182,6 +187,13 @@ def comfy_check():
 
 
 # ── 생성과 검토 ──
+def job_kind(data):
+    kind = data.get("kind") or "card"
+    if kind not in jobs.KINDS:
+        raise ValueError("알 수 없는 작업 종류예요")
+    return kind
+
+
 def gen_options(data):
     source = data.get("promptSource")
     return {"prompt": text(data, "prompt", 4000) or None, "negative": text(data, "negative", 2000), "source": source if source in ("ai", "mock", "template", "manual") else "manual"}
@@ -189,20 +201,27 @@ def gen_options(data):
 
 @app.post("/api/prompt/write")
 def prompt_write():
-    return jsonify(imaging.write_prompt(card_input(body().get("input"))))
+    data = body()
+    kind = job_kind(data)
+    return jsonify(imaging.write_prompt(card_input(data.get("input"), kind), kind=kind))
 
 
 @app.post("/api/jobs")
 def job_create():
     data = body()
-    inp, opts = card_input(data.get("input")), gen_options(data)
+    kind = job_kind(data)
+    return jsonify(start_job(card_input(data.get("input"), kind), kind, gen_options(data)))
+
+
+def start_job(inp, kind, opts, asset=None):
+    """새 작업을 만들고 첫 시도를 그림"""
     with generating() as stop:
         if opts["prompt"] is None:  # 작업을 만들기 전에 프롬프트부터 → 실패해도 빈 작업이 남지 않음
-            w = imaging.write_prompt(inp)
+            w = imaging.write_prompt(inp, kind=kind)
             opts = {"prompt": w["prompt"], "negative": w["negative"], "source": w["source"]}
-        job = jobs.create(inp)
+        job = jobs.create(inp, kind, asset)
         try:
-            return jsonify(imaging.generate_attempt(job, **opts, cancel=stop))
+            return imaging.generate_attempt(job, **opts, cancel=stop)
         except Exception:
             store.move_to_trash(jobs.job_dir(job["id"]))
             raise
@@ -210,7 +229,7 @@ def job_create():
 
 @app.get("/api/jobs")
 def job_list():
-    return jsonify(jobs.list_jobs())
+    return jsonify(jobs.list_jobs(kind=job_kind(request.args)))
 
 
 @app.get("/api/jobs/<job_id>")
@@ -262,7 +281,28 @@ def job_mask(job_id):
 def job_approve(job_id):
     data = body()
     with generating():
-        return jsonify(cards.approve(jobs.load(job_id), data.get("attempt"), data.get("rarity"), data.get("useMask") is not False))
+        job = jobs.load(job_id)
+        if jobs.kind_of(job) != "card":
+            to, mood = assets.target(job)
+            return jsonify(gamedata.approve_scene(job, data.get("attempt"), data.get("target") or to, data.get("mood") or mood))
+        card = cards.approve(job, data.get("attempt"), data.get("rarity"), data.get("useMask") is not False)
+        assets.link_card(job, card)
+        return jsonify(card)
+
+
+# ── 일괄 생성 ──
+@app.get("/api/assets")
+def asset_list():
+    return jsonify(assets.overview())
+
+
+@app.post("/api/assets/draw")
+def asset_draw():
+    """에셋 하나를 저장된 콘티로 그림. 여러 개는 화면이 하나씩 차례로 부름 (그래야 중간에 멈추고 이어서 할 수 있음)"""
+    data = body()
+    a = assets.find(data.get("key"))
+    person = data.get("person") if isinstance(data.get("person"), bool) else None
+    return jsonify(start_job(card_input(assets.job_input(a, person), a["kind"]), a["kind"], gen_options({}), a["key"]))
 
 
 # ── 카드 관리 ──
@@ -286,6 +326,63 @@ def card_mask(card_id):
 def card_delete(card_id):
     cards.delete(card_id)
     return jsonify(ok=True)
+
+
+# ── 게임 데이터 ──
+@app.get("/ws/scenes/<name>")
+def scene_image(name):
+    gamedata.scene_file(name)
+    return send_from_directory(gamedata.scenes_dir(), name)
+
+
+@app.get("/api/game")
+def game_overview():
+    return jsonify(gamedata.overview())
+
+
+@app.put("/api/game/settings")
+def game_settings():
+    return jsonify(gamedata.write_settings(body()))
+
+
+@app.post("/api/game/settings/check")
+def game_settings_check():
+    """저장하기 전: 잘못된 칸과, 만기를 줄여서 못 나오게 되는 이벤트"""
+    data = body()
+    bad = gamedata.settings_problems(data)
+    return jsonify(problems=bad, late=[] if "deadline" in bad else gamedata.late_events(data["deadline"]))
+
+
+@app.put("/api/game/cards/<card_id>")
+def game_card(card_id):
+    return jsonify(gamedata.update_card(card_id, body()))
+
+
+@app.post("/api/game/events")
+def event_create():
+    return jsonify(gamedata.create_event(body().get("copyOf")))
+
+
+@app.post("/api/game/events/check")
+def event_check():
+    return jsonify(problems=gamedata.check_event(body()))
+
+
+@app.put("/api/game/events/<event_id>")
+def event_update(event_id):
+    return jsonify(gamedata.update_event(event_id, body()))
+
+
+@app.delete("/api/game/events/<event_id>")
+def event_delete(event_id):
+    gamedata.delete_event(event_id)
+    return jsonify(ok=True)
+
+
+@app.put("/api/game/scenes")
+def scene_update():
+    data = body()
+    return jsonify(gamedata.update_scene(data.get("kind"), data.get("id"), data.get("name"), data.get("conti")))
 
 
 # ── 내보내기와 배포 ──

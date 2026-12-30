@@ -4,6 +4,7 @@ import os
 import re
 import shutil
 import tempfile
+import time
 from pathlib import Path
 
 from . import config
@@ -26,9 +27,20 @@ def read_json(path, default=None):
     if not path.exists():
         return default
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(_retry(lambda: path.read_text(encoding="utf-8")))
     except json.JSONDecodeError as e:
         raise JsonError(f"{path.name}: JSON 문법 오류 ({e.lineno}행 {e.colno}열) {e.msg}") from e
+
+
+def _retry(fn, tries=20):
+    """Windows는 다른 요청이 읽는 중인 파일을 바꾸거나 옮기지 못함 → 잠깐 뒤에 다시"""
+    for i in range(tries):
+        try:
+            return fn()
+        except PermissionError:
+            if i == tries - 1:
+                raise
+            time.sleep(0.03)
 
 
 def write_json(path, obj):
@@ -38,7 +50,7 @@ def write_json(path, obj):
     fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
     with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(obj, ensure_ascii=False, indent=2) + "\n")
-    os.replace(tmp, path)
+    _retry(lambda: os.replace(tmp, path))
 
 
 def move_to_trash(path):
@@ -50,7 +62,7 @@ def move_to_trash(path):
     dst, n = config.TRASH / f"{stamp()}-{path.name}", 1
     while dst.exists():
         dst, n = config.TRASH / f"{stamp()}-{n}-{path.name}", n + 1
-    shutil.move(str(path), str(dst))
+    _retry(lambda: os.replace(path, dst) if path.drive == dst.drive else shutil.move(str(path), str(dst)))
 
 
 def next_card_id(existing):

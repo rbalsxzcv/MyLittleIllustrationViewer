@@ -10,7 +10,7 @@ export const negativeNote = () => ((state.settings?.comfy?.cfg ?? 2) <= 1 ? ' (�
  * @param {()=>object|null} getInput 콘티 (빠진 칸이 있으면 null)
  * @param {(gen:object)=>Promise<any>} generate
  */
-export function promptStep({ getInput, generate }) {
+export function promptStep({ getInput, generate, kind = 'card' }) {
   const promptBox = h('textarea', { rows: 7, placeholder: '1girl, silver hair, ... / no humans, scenery, ...' });
   const negBox = h('textarea', { rows: 2 });
   const source = h('span', { class: 'chip' });
@@ -32,7 +32,7 @@ export function promptStep({ getInput, generate }) {
   async function write() {
     const input = getInput();
     if (!input) return;
-    const r = await busy('LLM이 콘티를 프롬프트로 바꾸는 중…', () => tryApi(() => api.post('/api/prompt/write', { input })));
+    const r = await busy('LLM이 콘티를 프롬프트로 바꾸는 중…', () => tryApi(() => api.post('/api/prompt/write', { input, kind })));
     if (!r) return;
     written = r;
     open(r, SOURCE_LABEL[r.source]);
@@ -62,7 +62,7 @@ export function promptStep({ getInput, generate }) {
   return {
     el: h('div', { class: 'prompt-step' },
       h('div', { class: 'row wrap' }, h('button', { class: 'btn', onclick: write }, 'AI로 프롬프트 쓰기'), h('button', { class: 'btn', onclick: manual }, '직접 쓰기'), go),
-      h('p', { class: 'muted small' }, '인물 칸을 비우면 사람이 없는 그림으로, 채우면 사람이 있는 그림으로 자동으로 맞춰요.'),
+      kind === 'card' && h('p', { class: 'muted small' }, '인물 칸을 비우면 사람이 없는 그림으로, 채우면 사람이 있는 그림으로 자동으로 맞춰요.'),
       editor),
     reset() {
       editor.hidden = true;

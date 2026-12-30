@@ -1,0 +1,80 @@
+{
+ "id": "ev_0001",
+ "title": "첫날의 방문",
+ "status": "public",
+ "note": "빚과 만기를 처음 알려 줌",
+ "trigger": {
+  "type": "day"
+ },
+ "conditions": {
+  "all": []
+ },
+ "schedule": {
+  "when": "fixed_day",
+  "day": 1,
+  "phase": "morning"
+ },
+ "priority": 90,
+ "repeat": "once",
+ "background": "shop_day",
+ "start": "n1",
+ "nodes": {
+  "n1": {
+   "type": "line",
+   "speaker": "loan_shark",
+   "expression": "smile",
+   "text": "개업 축하해. 화분은 못 사 왔고, 대신 계약서를 사 왔어.",
+   "next": "n2"
+  },
+  "n2": {
+   "type": "line",
+   "speaker": "loan_shark",
+   "expression": "normal",
+   "text": "{debt}원. 만기는 {deadline}일째 밤. 이자는 {cycle}일마다 받으러 올게. 나, 날짜 하나는 기가 막히게 지키거든.",
+   "next": "n3"
+  },
+  "n3": {
+   "type": "choice",
+   "options": [
+    {
+     "text": "꼭 갚겠습니다",
+     "next": "n4",
+     "effects": [
+      {
+       "type": "reputation",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "text": "…화분은 안 주셔도 돼요",
+     "next": "n5",
+     "effects": [
+      {
+       "type": "flag",
+       "key": "joked_shark",
+       "value": true
+      }
+     ]
+    }
+   ]
+  },
+  "n4": {
+   "type": "line",
+   "speaker": "loan_shark",
+   "expression": "normal",
+   "text": "다들 그 말부터 하더라. 원금을 먼저 줄이면 이자도 줄어. 공짜로 알려 주는 거야.",
+   "next": "end"
+  },
+  "n5": {
+   "type": "line",
+   "speaker": "loan_shark",
+   "expression": "smile",
+   "text": "하하. 농담할 기운이 있네. 그 기운으로 원금부터 줄여. 이자가 덜 붙거든.",
+   "next": "end"
+  },
+  "end": {
+   "type": "end"
+  }
+ }
+}

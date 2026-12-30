@@ -28,7 +28,7 @@ class Base(unittest.TestCase):
         (site / "data").mkdir(parents=True)
         shutil.copy(DEV.parent / "site" / "rarities.json", site)
         (site / "data" / "cards.json").write_text('{"cards": []}', encoding="utf-8")
-        values = dict(ROOT=self.tmp, SITE=site, WORKSPACE=self.tmp / "workspace", HISTORY=self.tmp / "history", TRASH=self.tmp / "trash", SETTINGS=self.tmp / "settings.json", FORCE_MOCK=self.mock_mode, GCP_PROJECT=None)
+        values = dict(ROOT=self.tmp, SITE=site, GAME=self.tmp / "game", WORKSPACE=self.tmp / "workspace", HISTORY=self.tmp / "history", TRASH=self.tmp / "trash", SETTINGS=self.tmp / "settings.json", FORCE_MOCK=self.mock_mode, SECRETS=self.tmp / "secrets")
         p = mock.patch.multiple(config, **values)
         p.start()
         self.addCleanup(p.stop)
