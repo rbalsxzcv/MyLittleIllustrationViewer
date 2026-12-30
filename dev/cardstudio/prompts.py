@@ -30,9 +30,9 @@ BACKGROUND_RULES = """ASSET: wide landscape (16:9) background for a visual-novel
 - Even, readable lighting that matches the requested time of day. Fill the whole picture edge to edge.
 - Never put text, letters, signs with writing, a logo, a frame or a border in the picture. The name is only a hint: never write it as text to draw."""
 
-CHARACTER_RULES = """ASSET: one game character standing alone, to be cut out and placed over a background.
+CHARACTER_RULES = """ASSET: one game character standing alone.
 - Upper body from the waist up, facing the viewer, whole head and both shoulders inside the picture with empty space above the head.
-- 'simple background, white background': nothing behind the character, no props touching the picture edge, no cast shadow on the background.
+- Simple background.
 - Clean silhouette and even lighting. Follow the requested expression exactly.
 - Never put text, letters, a logo, a frame or a border in the picture. The name is only a hint: never write it as text to draw."""
 
@@ -161,7 +161,7 @@ def template_prompt(inp, reasons=(), kind="card"):
     else:
         head, base = "no humans, scenery", "detailed background, cinematic lighting, depth of field"
     if kind == "character":
-        base = "upper body, standing, looking at viewer, simple background, white background, even lighting"
+        base = "upper body, standing, looking at viewer, simple background, even lighting"
     elif kind == "background":
         base = "wide open space, eye level, detailed background, soft lighting"
     prompt = merge_tags(head, *(inp.get(k) or "" for k, _ in FIELDS), base)

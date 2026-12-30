@@ -5,7 +5,7 @@ import shutil
 
 from .base import DEV, PERSON, Base
 
-from cardstudio import api, cards, config, export, gamedata, imaging, jobs
+from cardstudio import api, cards, config, export, gamedata, imaging, jobs, prompts
 
 H = {"X-Card-Studio": "1"}
 SITE_GAME = DEV.parent / "site" / "data" / "game"
@@ -189,6 +189,8 @@ class SceneTest(GameBase):
         job = self.draw("character", person="안경 쓴 감별관")
         self.assertNotIn("no humans", job["attempts"][0]["prompt"])
         self.assertIn("simple background", job["attempts"][0]["prompt"])
+        self.assertNotIn("white background", job["attempts"][0]["prompt"])
+        self.assertNotIn("white background", prompts.writer_prompt(job["input"], "", kind="character"))
         self.call("post", f"/api/jobs/{job['id']}/approve", {"attempt": 1, "target": "inspector", "mood": "crying"}, 400)
         self.call("post", f"/api/jobs/{job['id']}/approve", {"attempt": 1, "target": "nobody"}, 400)
         self.call("post", f"/api/jobs/{job['id']}/approve", {"attempt": 1, "target": "inspector", "mood": "smile"})
