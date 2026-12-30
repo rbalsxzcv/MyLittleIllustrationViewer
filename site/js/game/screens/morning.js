@@ -22,7 +22,7 @@ export function morningView(g, ui) {
     const price = h('output', {}, '');
     const paint = () => {
       price.textContent = won(s.price[p.key]);
-      hint.textContent = T.morning.hint[ratio() <= 0.92 ? 0 : ratio() <= 1.06 ? 1 : ratio() <= 1.25 ? 2 : 3];
+      hint.textContent = T.morning.hint[d.balance.customers.hints.filter((x) => ratio() > x).length];
     };
     const step = (n) => () => {
       s.price[p.key] = Math.min(p.fair * 2, Math.max(p.wholesale, s.price[p.key] + n));

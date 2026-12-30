@@ -2,7 +2,7 @@
 import { h } from '../dom.js';
 import { T } from '../text.js';
 import { won, button, pickLine, fill, itemCard, openCard, finishParts, finishName, openSheet, toast } from '../parts.js';
-import { customer, wants, sellPacks, buyOffer, collectBid, sellCard, packOf } from '../rules/shop.js';
+import { customer, sellPacks, buyOffer, collectBid, sellCard, packOf } from '../rules/shop.js';
 import { acceptFoil, quote } from '../rules/foil.js';
 import { valueOf, cardOf } from '../rules/value.js';
 import { repute, nightSlots } from '../rules/state.js';
@@ -10,7 +10,7 @@ import { customerArt } from '../scenery.js';
 import { kindOf } from '../foiling/tasks.js';
 import { play as sound } from '../sound.js';
 
-const ORDINARY = ['buy', 'chat'];
+const ORDINARY = ['buy'];
 
 export function dayView(g, ui) {
   const { s, d } = g;
@@ -27,7 +27,7 @@ export function dayView(g, ui) {
   };
   if (!c) {
     const sold = s.books.filter((b) => b.kind === 'packs').reduce((n, b) => n + b.amount, 0);
-    return ui.frame([h('div', { class: 'counter is-empty' }, h('section', { class: 'panel' }, h('p', {}, talk.done), h('p', {}, h('b', {}, `${T.settle.kinds.packs} ${won(sold)}`))))], { foot: button(talk.close, ui.next, { main: true }) });
+    return ui.frame([h('div', { class: 'counter is-empty' }, h('section', { class: 'panel' }, h('p', {}, s.soldOut ? (sold ? talk.soldOut : talk.empty) : talk.done), s.passed > 1 && h('p', {}, talk.passed), h('p', {}, h('b', {}, `${T.settle.kinds.packs} ${won(sold)}`))))], { foot: button(talk.close, ui.next, { main: true }) });
   }
 
   /** 평범한 손님은 한꺼번에. 고를 일이 있는 손님이 나오면 멈춤 */
@@ -35,7 +35,7 @@ export function dayView(g, ui) {
     let packs = 0;
     const before = s.money;
     while (customer(s) && ORDINARY.includes(customer(s).kind)) {
-      if (customer(s).kind === 'buy') packs += sellPacks(g, customer(s));
+      packs += sellPacks(g, customer(s));
       s.at++;
     }
     sound('coin');
@@ -51,15 +51,9 @@ export function dayView(g, ui) {
   let words;
   let extra = null;
   let actions = [];
-  if (c.kind === 'chat') {
-    words = say(talk.chat);
-    actions = [button(talk.chatBtn, () => { repute(g, 0.1); next(); }, { main: true })];
-  }
   if (c.kind === 'buy') {
-    const n = wants(s, c);
-    const name = packOf(d, c.pack).name;
-    words = n ? say(talk.buy, { pack: name, n: c.n }) : say((s.stock[c.pack] ?? 0) ? talk.pricey : talk.empty);
-    actions = [n ? button(talk.buyBtn(n, won(n * s.price[c.pack])), act(() => sellPacks(g, c)), { main: true }) : button(talk.thanks, act(() => sellPacks(g, c), 'tap'))];
+    words = say(c.first ? talk.swap : c.look % 3 ? talk.buy : talk.chat, { pack: packOf(d, c.good).name, first: c.first && packOf(d, c.first).name, n: c.n });
+    actions = [button(talk.buyBtn(c.n, won(c.n * s.price[c.good])), act(() => sellPacks(g, c)), { main: true })];
   }
   if (c.kind === 'offer') {
     words = say(talk.offer, { ask: won(c.ask) });

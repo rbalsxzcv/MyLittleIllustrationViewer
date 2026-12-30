@@ -17,20 +17,54 @@ export function orderPacks(g, key, n) {
 }
 
 // ── 손님 ──
+// 값은 들어오는 손님 수와 한 사람이 사는 개수만 바꿈. 들어온 구매 손님은 반드시 하나 이상 삼
+/** 적정가의 몇 배인지에 따라 { enter: 들어올 확률, count: 사 가는 개수의 평균 }. 표 사이는 직선으로 이음 */
+export function demandAt(d, ratio) {
+  const t = d.balance.customers.demand;
+  const i = t.findIndex((x) => ratio <= x.ratio);
+  if (i <= 0) return i ? t.at(-1) : t[0];
+  const [a, b] = [t[i - 1], t[i]];
+  const k = (ratio - a.ratio) / (b.ratio - a.ratio);
+  return { enter: a.enter + (b.enter - a.enter) * k, count: a.count + (b.count - a.count) * k };
+}
+
+/** 구매 손님 한 명. 재고는 left 장부에서 미리 떼어 놓음 (낮에는 판매로만 재고가 바뀜). 안 들어오면 null */
+function makeBuyer(g, left) {
+  const { s, d, r } = g;
+  const b = d.balance.customers;
+  const at = (p) => demandAt(d, s.price[p.key] / p.fair);
+  const open = packsOpen(g);
+  const first = open.length > 1 && r.chance(b.nightShare) ? open.at(-1) : open[0];
+  const stocked = open.filter((p) => left[p.key] > 0);
+  const good = left[first.key] > 0 ? first : stocked[0];
+  const mood = r.next();
+  if (!good) {
+    if (mood < at(first).enter) s.soldOut = true;
+    return null;
+  }
+  const { enter, count } = at(good); // 바꿔 살 때도 그 상품의 값을 보고 정함
+  if (mood >= enter) {
+    if (mood < demandAt(d, 1).enter) s.passed++;
+    return null;
+  }
+  let n = 1;
+  for (let i = 1; i < b.most; i++) if (r.chance((count - 1) / (b.most - 1))) n++;
+  n = Math.min(n, left[good.key]);
+  left[good.key] -= n;
+  return { kind: 'buy', look: r.int(1, 1e9), line: r.next(), good: good.key, n, ...(good !== first && { first: first.key }) };
+}
+
 export function makeCustomers(g) {
   const { s, d, r } = g;
   const b = d.balance.customers;
   const press = s.debt.arrears > 0 ? b.pressed : { buyers: 1, foil: 1 }; // 이자를 밀리면 손님이 가게 앞을 피해 감
   const n = Math.min(b.max, Math.round((b.base + s.reputation * b.perReputation) * press.buyers + r.range(-1, 1)));
-  const open = packsOpen(g);
   const list = [];
+  s.passed = 0;
+  s.soldOut = false;
   for (let i = 0; i < n; i++) {
     const c = { kind: r.weighted(b.weights), look: r.int(1, 1e9), line: r.next() };
-    if (c.kind === 'collect' && !freeCards(s).length) c.kind = 'buy';
-    if (c.kind === 'buy') {
-      const pack = open.length > 1 && r.chance(b.nightShare) ? open.at(-1) : open[0];
-      Object.assign(c, { pack: pack.key, n: r.int(...b.packs), limit: Math.round(pack.fair * r.range(...b.willing)) });
-    }
+    if (c.kind === 'collect' && !freeCards(s).length) continue;
     if (c.kind === 'offer') {
       const item = genuineItem(g, rollCard(g, r.weighted({ C: 30, B: 45, A: 20, S: 5 })), 0.5);
       c.item = item;
@@ -50,25 +84,23 @@ export function makeCustomers(g) {
       list.push({ kind: 'foil', look: r.int(1, 1e9), line: r.next(), card, to, fee: q.fee, days: r.int(...f.due), undercover: s.suspicion >= f.undercoverAt && r.chance(f.undercover) });
     }
   }
-  s.customers = r.shuffle(list);
+  // 순서를 정한 뒤에 재고를 앞사람부터 나눔
+  const left = { ...s.stock };
+  s.customers = r.shuffle(list).map((c) => (c.kind === 'buy' ? makeBuyer(g, left) : c)).filter(Boolean);
   s.at = 0;
 }
 
 export const customer = (s) => s.customers[s.at] ?? null;
 
-/** 팩 손님이 실제로 살 개수 (값이 비싸거나 재고가 없으면 0) */
-export const wants = (s, c) => (s.price[c.pack] > c.limit ? 0 : Math.min(c.n, s.stock[c.pack] ?? 0));
-
 export function sellPacks(g, c) {
   const { s, d } = g;
-  const n = wants(s, c);
-  if (n) {
-    s.stock[c.pack] -= n;
-    s.stats.packs += n;
-    earn(g, 'packs', s.price[c.pack] * n);
-    repute(g, d.balance.reputation.sale);
-    suspect(g, -d.balance.suspicion.honest);
-  } else if (s.price[c.pack] > c.limit) repute(g, d.balance.reputation.overprice);
+  const n = Math.min(c.n, s.stock[c.good] ?? 0);
+  if (!n) return 0;
+  s.stock[c.good] -= n;
+  s.stats.packs += n;
+  earn(g, 'packs', s.price[c.good] * n);
+  repute(g, d.balance.reputation.sale);
+  suspect(g, -d.balance.suspicion.honest);
   return n;
 }
 

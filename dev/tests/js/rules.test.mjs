@@ -313,8 +313,8 @@ test('도구: 돈이 모자라면 못 사고, 끝까지 올리면 더 없음', (
 test('재고보다 많이 팔지 않음', () => {
   const g = game();
   g.s.stock.street = 1;
-  assert.equal(sellPacks(g, { pack: 'street', n: 3, limit: 1e6 }), 1);
-  assert.equal(sellPacks(g, { pack: 'street', n: 3, limit: 1e6 }), 0);
+  assert.equal(sellPacks(g, { good: 'street', n: 3 }), 1);
+  assert.equal(sellPacks(g, { good: 'street', n: 3 }), 0);
   assert.equal(openPack(g, 'street'), null);
   assert.equal(buyOffer(g, { ask: 1e9 }), false);
   assert.equal(freeCards(g.s).length, 0);

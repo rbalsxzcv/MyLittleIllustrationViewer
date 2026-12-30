@@ -5,7 +5,7 @@ import { createDebt } from './debt.js';
 import { cardOf, genuineCombo } from './value.js';
 import { createEvents, fire } from './events.js';
 
-export const VERSION = 1;
+export const VERSION = 2;
 export const PHASES = ['morning', 'day', 'evening', 'night', 'settle'];
 
 export function newGame(data, { seed, settings = data.settings, starter = 'ember' }) {
@@ -18,7 +18,7 @@ export function newGame(data, { seed, settings = data.settings, starter = 'ember
     stock: { ...b.start.stock }, price: Object.fromEntries(b.packs.map((p) => [p.key, p.fair])),
     cards: [], nextId: 1, deck: [],
     tools: Object.fromEntries(b.tools.map((t) => [t.key, 0])),
-    tired: false, jobs: [], customers: [], at: 0, foilsTonight: 0,
+    tired: false, jobs: [], customers: [], at: 0, passed: 0, soldOut: false, foilsTonight: 0,
     market: Object.fromEntries(data.cards.map((c) => [c.id, Array(7).fill(1)])), news: [],
     auction: { lots: [], mine: [] }, tour: null,
     flags: {}, ev: null, found: { genuine: [], forged: [] },
@@ -99,6 +99,21 @@ export function buyTool(g, key) {
   return true;
 }
 
+/** 형식 1의 낮: 잡담 손님을 빼고, 남은 구매 손님에게 남은 재고를 앞에서부터 나눔 */
+function oldCustomers(s) {
+  const left = { ...s.stock };
+  s.customers = s.customers.slice(s.at).flatMap(({ pack, limit, ...c }) => {
+    if (c.kind === 'chat') return [];
+    if (c.kind !== 'buy') return [c];
+    const good = left[pack] > 0 ? pack : Object.keys(left).find((k) => left[k] > 0);
+    if (!good) return (s.soldOut = true), [];
+    const n = Math.min(c.n, left[good]);
+    left[good] -= n;
+    return [{ ...c, good, n, ...(good !== pack && { first: pack }) }];
+  });
+  s.at = 0;
+}
+
 /** 저장을 읽을 때: 빠진 칸을 채우고, 못 읽는 형식은 거절 */
 export function migrate(raw, data) {
   if (!raw || typeof raw !== 'object' || !Number.isInteger(raw.v) || raw.v > VERSION || raw.v < 1) return null;
@@ -109,10 +124,11 @@ export function migrate(raw, data) {
   } catch {
     return null;
   }
-  const s = { ...base, ...raw };
+  const s = { ...base, ...raw, v: VERSION };
   for (const k of ['tools', 'stats', 'stock', 'price', 'market', 'found', 'ev', 'auction']) s[k] = { ...base[k], ...raw[k] };
   s.cards = s.cards.filter((c) => cardOf(data, c.card)); // 게임에서 빠진 카드
   s.deck = s.deck.filter((u) => s.cards.some((c) => c.uid === u));
   s.jobs = s.jobs.filter((j) => cardOf(data, j.card));
+  if (raw.v < 2) oldCustomers(s);
   return s;
 }
