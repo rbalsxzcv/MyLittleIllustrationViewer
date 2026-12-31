@@ -1,12 +1,17 @@
-// 배경 · 인물 탭: 그림을 그려서 장면에 바로 연결
+// 배경 · 인물 · 버튼 카드 탭: 그림을 그려서 장면에 바로 연결
 import { h, toast } from '../ui.js';
 import { api, tryApi } from '../api.js';
 import { promptStep } from '../promptStep.js';
 import { jobPanel } from '../jobPanel.js';
 import { loadGame, sel, field } from '../gameKit.js';
-import { characterArt, backdrop } from '/site/js/game/scenery.js';
+import { characterArt, iconArt, backdrop } from '/site/js/game/scenery.js';
 
-const KIND = { background: '배경', character: '인물' };
+const KIND = { background: '배경', character: '인물', icon: '버튼 카드' };
+const HINT = {
+  background: '장소, 시간대, 놓인 물건. 사람은 그리지 않아요',
+  character: '외형, 의상, 표정, 있는 곳. 배경까지 그대로 큰 카드가 돼요. 있는 곳을 비우면 어울리는 곳으로 그려요',
+  icon: '크게 보일 물건 하나와 배경. 사람은 그리지 않고, 글자는 게임이 붙여요',
+};
 export const MOODS = { normal: '보통', smile: '웃음', angry: '화남' };
 
 export function scenesTab(root, { select }) {
@@ -15,7 +20,7 @@ export function scenesTab(root, { select }) {
   if (!KIND[kind]) kind = 'background';
   const left = h('div', { class: 'col-left' });
   const right = h('section', { class: 'card' });
-  const items = () => (kind === 'background' ? g.scenes.backgrounds : g.scenes.characters.filter((c) => c.id !== 'narrator'));
+  const items = () => g.scenes[`${kind}s`].filter((c) => c.id !== 'narrator');
   const show = (job) => right.replaceChildren(jobPanel(job, { onChange: jobs, onApproved: refresh, scene: { items: items(), target, moods: MOODS } }).el);
   const jobBox = h('div', { class: 'card-grid' });
 
@@ -29,10 +34,14 @@ export function scenesTab(root, { select }) {
   }
 
   function sceneThumb(x) {
-    const d = { scenes: { backgrounds: [], characters: [] }, url: (u) => u };
+    const d = { scenes: { backgrounds: [], characters: [], icons: [] }, url: (u) => u };
     if (kind === 'background') {
       d.scenes.backgrounds = [{ ...x, image: x.image && `/ws/scenes/${x.image}` }];
       return h('span', { class: 'scene-thumb' }, backdrop(d, x.id));
+    }
+    if (kind === 'icon') {
+      d.scenes.icons = [{ ...x, image: x.image && `/ws/scenes/${x.image}` }];
+      return h('span', { class: 'scene-thumb is-person' }, h('img', { src: iconArt(d, x.id), alt: '' }));
     }
     return h('span', { class: 'scene-thumb is-person' }, Object.keys(MOODS).map((m) => {
       d.scenes.characters = [{ ...x, images: x.images && Object.fromEntries(Object.entries(x.images).map(([k, f]) => [k, `/ws/scenes/${f}`])) }];
@@ -41,7 +50,7 @@ export function scenesTab(root, { select }) {
   }
 
   function paint() {
-    const inputs = { name: h('input', { maxlength: 40 }), main: h('textarea', { rows: 4, placeholder: kind === 'background' ? '장소, 시간대, 놓인 물건. 사람은 그리지 않아요' : '외형, 의상, 표정, 있는 곳. 배경까지 그대로 큰 카드가 돼요. 있는 곳을 비우면 어울리는 곳으로 그려요' }), mood: h('textarea', { rows: 2, placeholder: '조명, 색감' }) };
+    const inputs = { name: h('input', { maxlength: 40 }), main: h('textarea', { rows: 4, placeholder: HINT[kind] }), mood: h('textarea', { rows: 2, placeholder: '조명, 색감' }) };
     const now = items().find((x) => x.id === target);
     if (now) {
       inputs.name.value = now.name;
@@ -51,7 +60,7 @@ export function scenesTab(root, { select }) {
       const main = inputs.main.value.trim();
       const name = inputs.name.value.trim();
       if (!main || !name) return toast('이름과 설명을 채워 주세요', 'error'), null;
-      return { name, person: kind === 'character' ? main : '', scene: kind === 'background' ? main : '', mood: inputs.mood.value.trim() };
+      return { name, person: kind === 'character' ? main : '', scene: kind === 'character' ? '' : main, mood: inputs.mood.value.trim() };
     };
     const step = promptStep({ kind, getInput, generate: async (gen) => {
       const job = await tryApi(() => api.post('/api/jobs', { kind, input: getInput(), ...gen }));

@@ -8,7 +8,7 @@ import { sel } from './gameKit.js';
 
 const original = (job, a) => `/history/${job.id}/${a.original}`;
 
-/** @param {{onApproved:(card)=>void, onChange?:()=>void, scene?:{items, target, mood?, moods}}} opts  scene: 게임 배경 · 인물 작업일 때 연결할 곳 */
+/** @param {{onApproved:(card)=>void, onChange?:()=>void, scene?:{items, target, mood?, moods}}} opts  scene: 게임 배경 · 인물 · 버튼 카드 작업일 때 연결할 곳 */
 export function jobPanel(job, { onApproved, onChange, scene = null }) {
   let current = job;
   let selected = job.attempts.at(-1).n;

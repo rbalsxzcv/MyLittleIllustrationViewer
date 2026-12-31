@@ -10,7 +10,6 @@ const WHEN = { same_day: '그날', next_day: '다음 날', days_later: '며칠 �
 const STATS = { money: '가진 돈', debt: '남은 빚', suspicion: '의심', reputation: '평판', day: '날짜', days_left: '만기까지 남은 날', foils: '포일 작업 수', foil_success: '성공한 작업 수', foil_fail: '실패한 작업 수', wins: '대회 우승 수', interest_missed: '못 낸 이자 횟수' };
 const COMPARE = { '>=': '이상', '<=': '이하', '>': '초과', '<': '미만', '==': '같음', '!=': '다름' };
 const EFFECTS = { money: '돈', debt: '빚', suspicion: '의심', reputation: '평판', card: '카드 주기', lose_card: '카드 빼앗기', tool: '도구 한 단계 올리기', job: '포일 의뢰 넣기', flag: '표시 바꾸기', schedule: '다른 이벤트 예약', ending: '결말로 끝내기' };
-const POSITIONS = { '': '자동', left: '왼쪽', center: '가운데', right: '오른쪽' };
 const TOKENS = { '{debt}': '남은 빚', '{money}': '가진 돈', '{day}': '오늘 날짜', '{days_left}': '만기까지 남은 날', '{deadline}': '만기일', '{cycle}': '이자 주기', '{rate}': '이자율', '{penalty}': '미납 배율' };
 
 const isFixed = (e) => ['fixed_day', 'before_deadline'].includes(e.schedule.when);
@@ -225,7 +224,7 @@ export function eventsTab(root, { select }) {
       const put = (o, part) => { Object.assign(o, part); changed(); };
       const text = n.type === 'line' && h('textarea', { rows: 2, placeholder: '대사', oninput: () => put(n, { text: text.value }) }, n.text);
       const body = n.type === 'line'
-        ? [h('div', { class: 'row wrap' }, sel(people, n.speaker, (v) => put(n, { speaker: v })), sel(pairs(MOODS), n.expression ?? 'normal', (v) => put(n, { expression: v })), sel(pairs(POSITIONS).map(([v, l]) => [v, `위치: ${l}`]), n.position ?? '', (v) => { if (v) n.position = v; else delete n.position; changed(); }),
+        ? [h('div', { class: 'row wrap' }, sel(people, n.speaker, (v) => put(n, { speaker: v })), sel(pairs(MOODS), n.expression ?? 'normal', (v) => put(n, { expression: v })),
             sel([['', '숫자 넣기…'], ...pairs(TOKENS)], '', (v) => { if (!v) return; text.setRangeText(v, text.selectionStart, text.selectionEnd, 'end'); put(n, { text: text.value }); text.focus(); })), text, nextSelect(n, keys)]
         : [n.options.map((o, j) => h('div', { class: 'option' },
             h('div', { class: 'row' }, h('input', { value: o.text, placeholder: `선택지 ${j + 1}`, class: 'grow', maxlength: 60, oninput: (e) => put(o, { text: e.target.value }) }), h('button', { class: 'btn tiny', type: 'button', disabled: !j, 'aria-label': '위로', onclick: () => { n.options.splice(j - 1, 0, ...n.options.splice(j, 1)); changed(); paintNodes(); } }, '↑'), h('button', { class: 'btn tiny', type: 'button', disabled: n.options.length < 2, onclick: () => { n.options.splice(j, 1); changed(); paintNodes(); } }, '빼기')),

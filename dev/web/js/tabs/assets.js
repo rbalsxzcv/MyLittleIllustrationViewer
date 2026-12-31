@@ -1,4 +1,4 @@
-// 일괄 생성 탭: 그림이 없는 카드 · 배경 · 인물을 골라 차례로 그리고, 검토한 뒤 한꺼번에 승인
+// 일괄 생성 탭: 그림이 없는 카드 · 배경 · 인물 · 버튼 카드를 골라 차례로 그리고, 검토한 뒤 한꺼번에 승인
 import { h, toast, busy, confirmBox } from '../ui.js';
 import { api, tryApi, cancelGeneration } from '../api.js';
 import { reloadCards } from '../state.js';
@@ -7,8 +7,8 @@ import { loadGame } from '../gameKit.js';
 import { textImage } from '/site/js/game/textImage.js';
 import { MOODS } from './scenes.js';
 
-const KIND = { card: '게임 카드', background: '배경', character: '인물' };
-const SIZE = { card: [252, 352], background: [352, 198], character: [300, 340] };
+const KIND = { card: '게임 카드', background: '배경', character: '인물', icon: '버튼 카드' };
+const SIZE = { card: [252, 352], background: [352, 198], character: [300, 440], icon: [252, 378] };
 const RARITY = 'illust'; // 한꺼번에 승인할 때의 기본 레어도 (카드 관리에서 바꿀 수 있음)
 const MAX_FAILS = 3; // 잇달아 이만큼 실패하면 멈춤 (ComfyUI가 꺼져 있을 때)
 
@@ -107,7 +107,7 @@ export function assetsTab(root) {
     if (!a.job) return edit(a);
     const job = await tryApi(() => api.get(`/api/jobs/${a.job.id}`));
     if (!job || open !== a.key) return;
-    const scene = a.kind === 'card' ? null : { items: a.kind === 'background' ? scenes.backgrounds : scenes.characters.filter((c) => c.id !== 'narrator'), target: a.id, mood: a.mood ?? 'normal', moods: MOODS };
+    const scene = a.kind === 'card' ? null : { items: scenes[`${a.kind}s`].filter((c) => c.id !== 'narrator'), target: a.id, mood: a.mood ?? 'normal', moods: MOODS };
     right.replaceChildren(h('p', { class: 'muted small' }, `승인하면 ${a.file} 자리에 바로 연결돼요.`), jobPanel(job, { scene, onChange: refresh, onApproved: async () => { await tryApi(reloadCards); refresh(); } }).el);
   }
 
@@ -129,6 +129,7 @@ export function assetsTab(root) {
       errors.has(a.key) ? h('p', { class: 'error' }, errors.get(a.key)) : '',
       h('label', { class: 'field' }, '콘티', conti),
       a.kind === 'character' ? h('p', { class: 'muted small' }, '콘티는 이 인물의 모든 표정이 함께 써요. 표정은 자동으로 붙어요.') : '',
+      a.kind === 'icon' ? h('p', { class: 'muted small' }, '작은 카드에 들어가는 그림이에요. 물건 하나를 크게, 사람 없이 적어 주세요. 글자는 게임이 붙여요.') : '',
       a.kind === 'card' ? h('label', { class: 'inline' }, person, '사람이 나오는 그림 (끄면 사람을 그리지 않아요)') : '',
       h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: save }, '콘티 저장')));
   }
@@ -151,7 +152,7 @@ export function assetsTab(root) {
   }
 
   root.append(h('div', { class: 'two-col even' },
-    h('section', { class: 'card' }, h('h2', {}, '그림이 필요한 에셋'), h('p', { class: 'muted small' }, '게임에서는 그림을 연결하기 전까지 파일명만 글자로 나와요. 저장된 콘티로 하나씩 차례로 그려요.'), head, list),
+    h('section', { class: 'card' }, h('h2', {}, '그림이 필요한 에셋'), h('p', { class: 'muted small' }, '게임에서는 그림을 연결하기 전까지 파일명만 글자로 나와요 (상품은 단순한 봉투로 나와요). 저장된 콘티로 하나씩 차례로 그려요.'), head, list),
     h('div', { class: 'col-right asset-side' }, right)));
   blank();
   refresh();

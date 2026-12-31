@@ -52,7 +52,7 @@ cd dev
 - 입체는 인물 마스크와 `outlines.json` 항목이 모두 있는 카드만. 포일의 인물 마스크도 같은 만큼 움직여야 함
 - 문지르기로는 통과할 수 없어야 함 (`foiling.test.mjs`가 모든 길에서 검사). 길을 추가하면 테스트도 통과하는지 확인
 - 원본은 `dev/game/`(설정, 카드, 장면, 이벤트). `site/data/game/`의 `settings, cards, scenes, events.json`은 내보내기로만 바꿈 (둘이 다르면 `test_game`이 실패). `balance, finishes, patterns.json`은 site가 원본
-- 규칙은 `js/game/rules/`(하루, 빚, 의뢰, 경매, 이벤트)와 `js/game/battle/`. 화면(`screens/`)은 규칙 함수를 부른 뒤 `ui.commit()`으로 저장. 저장 형식을 바꾸면 `VERSION`과 `migrate`도 고침
+- 규칙은 `js/game/rules/`(하루, 빚, 의뢰, 경매, 이벤트)와 `js/game/battle/`. 낮 장사와 이벤트는 같은 틀(`screens/table.js`)과 카드 부품(`playCard.js`)을 씀. 화면(`screens/`)은 규칙 함수를 부른 뒤 `ui.commit()`으로 저장. 저장 형식을 바꾸면 `VERSION`과 `migrate`도 고침
 - 들어온 구매 손님은 반드시 하나 이상 삼. 값의 영향은 낮을 열 때 `makeCustomers`에서만 (`customers.test`가 검사)
 - 파는 물건은 `balance.json`의 `goods`에만. 상품 이름, 색, 무늬를 JS와 CSS에 쓰지 않음
 - 빚 계산은 `rules/debt.js` 한 곳. 금액과 날짜를 코드, 문구, 대사에 직접 쓰지 않음 (대사는 `{debt}` 같은 자리 표시)

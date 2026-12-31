@@ -47,7 +47,7 @@ export function eveningView(g, ui) {
     },
     packs() {
       const have = goodsOpen(g).filter((p) => p.type === 'pack' && s.stock[p.key]);
-      return [h('p', {}, E.packHint), have.length ? h('ul', { class: 'wares' }, have.map((p) => h('li', { class: 'ware' }, goodArt(p), h('div', {}, h('b', {}, p.name), button(E.open(s.stock[p.key]), () => open(p.key), { main: true }))))) : h('p', { class: 'warn' }, E.noPacks)];
+      return [h('p', {}, E.packHint), have.length ? h('ul', { class: 'wares' }, have.map((p) => h('li', { class: 'ware' }, goodArt(d, p), h('div', {}, h('b', {}, p.name), button(E.open(s.stock[p.key]), () => open(p.key), { main: true }))))) : h('p', { class: 'warn' }, E.noPacks)];
     },
     cards() {
       const items = freeCards(s).sort((a, b) => valueOf(s, d, b) - valueOf(s, d, a));

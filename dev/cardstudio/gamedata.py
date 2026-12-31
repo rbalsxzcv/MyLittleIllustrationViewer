@@ -66,8 +66,19 @@ def read_cards():
     return store.read_json(config.GAME / "cards.json", {}) or {"classes": [], "cards": []}
 
 
+GROUPS = {"background": "backgrounds", "character": "characters", "icon": "icons"}
+SCENE_SIZE = {"background": (900, 1600), "character": (900, 1600), "icon": (600, 900)}
+
+
 def read_scenes():
-    return store.read_json(config.GAME / "scenes.json", {}) or {"backgrounds": [], "characters": []}
+    """배경, 인물, 버튼 카드. 상품이나 상품 종류를 새로 넣으면 버튼 카드 자리가 저절로 생김 (콘티는 비어 있음)"""
+    saved = store.read_json(config.GAME / "scenes.json", {}) or {}
+    data = {group: saved.get(group, []) for group in GROUPS.values()}
+    balance = _site("balance", {})
+    wanted = [(f"type_{k}", f"상품 종류: {name}") for k, name in balance.get("goodTypes", {}).items()] + [(f"good_{x['key']}", f"상품: {x['name']}") for x in balance.get("goods", [])]
+    known = {x["id"] for x in data["icons"]}
+    data["icons"] = data["icons"] + [{"id": i, "name": name, "conti": ""} for i, name in wanted if i not in known]
+    return data
 
 
 def read_events():
@@ -441,9 +452,9 @@ def scene_file(name):
 
 def update_scene(kind, scene_id, name, conti=None):
     """이름과 콘티를 고치거나, 없는 id면 새로 추가 (conti가 None이면 그대로)"""
-    group = {"background": "backgrounds", "character": "characters"}.get(kind)
+    group = GROUPS.get(kind)
     if not group:
-        raise ValueError("배경인지 인물인지 골라 주세요")
+        raise ValueError("배경, 인물, 버튼 카드 중에서 골라 주세요")
     if not SCENE_ID.match(str(scene_id or "")):
         raise ValueError("id는 영어 소문자로 시작하고 소문자, 숫자, 밑줄만 쓸 수 있어요 (2~32자)")
     name = str(name or "").strip()[:30]
@@ -464,16 +475,16 @@ def update_scene(kind, scene_id, name, conti=None):
 
 
 def approve_scene(job, n, scene_id, mood="normal"):
-    """배경 · 인물 작업 승인 → dev/workspace/scenes/에 저장하고 바로 연결"""
+    """배경 · 인물 · 버튼 카드 작업 승인 → dev/workspace/scenes/에 저장하고 바로 연결"""
     a = jobs.get_attempt(job, n)
     original = images.open_image(jobs.original_path(job, a)).convert("RGB")
     kind = job.get("kind")
     with _lock:
         data = read_scenes()
-        item = next((x for x in data["backgrounds" if kind == "background" else "characters"] if x["id"] == scene_id), None)
+        item = next((x for x in data[GROUPS[kind]] if x["id"] == scene_id), None)
         if not item:
-            raise ValueError("연결할 배경이나 인물을 골라 주세요")
-        if kind == "background":
+            raise ValueError("연결할 곳을 골라 주세요")
+        if kind != "character":
             name = f"{scene_id}.webp"
         else:
             if mood not in MOODS:
@@ -481,9 +492,9 @@ def approve_scene(job, n, scene_id, mood="normal"):
             name = f"{scene_id}-{mood}.webp"
         path = scene_file(name)
         path.parent.mkdir(parents=True, exist_ok=True)
-        # 배경도 인물도 원본을 자르거나 지우지 않고 크기만 줄임
-        original.thumbnail((900, 1600), Image.LANCZOS)
-        if kind == "background":
+        # 원본을 자르거나 지우지 않고 크기만 줄임
+        original.thumbnail(SCENE_SIZE[kind], Image.LANCZOS)
+        if kind != "character":
             item["image"] = name
         else:
             item.setdefault("images", {})[mood] = name
@@ -514,6 +525,9 @@ def public_scenes():
     for c in src["characters"]:
         links = {m: link for m, f in c.get("images", {}).items() if (link := _scene_link(f))}
         out["characters"].append({"id": c["id"], "name": c["name"], **({"images": links} if links else {})})
+    # 버튼 카드의 글자는 게임이 정하므로 그림이 있는 것만
+    if icons := [{"id": x["id"], "image": link} for x in src["icons"] if x.get("image") and (link := _scene_link(x["image"]))]:
+        out["icons"] = icons
     return out
 
 
@@ -548,7 +562,7 @@ def plan():
         "settings": [{"key": k, "name": LIMITS[k][0], "old": old["settings"].get(k), "new": v} for k, v in new["settings"].items() if old["settings"].get(k) != v],
         "cards": _diff(new["cards"]["cards"], old["cards"].get("cards", []), "name"),
         "events": _diff(new["events"]["events"], old["events"].get("events", []), "title"),
-        "scenes": _diff(new["scenes"]["backgrounds"] + new["scenes"]["characters"], old["scenes"].get("backgrounds", []) + old["scenes"].get("characters", []), "name"),
+        "scenes": [row for group in GROUPS.values() for row in _diff(new["scenes"].get(group, []), old["scenes"].get(group, []), "name")],
         "drafts": sum(e.get("status") != "public" for e in read_events()),
         "problems": problems(),
     }
@@ -577,7 +591,7 @@ def run():
         raise ValueError("게임 데이터에 문제가 있어서 내보내지 않았어요: " + " / ".join(bad[:5]))
     files = public_files()
     dest = config.SITE / SCENE_IMG
-    keep = {link.split("?")[0].rsplit("/", 1)[1] for x in files["scenes"]["backgrounds"] + files["scenes"]["characters"] for link in ([x["image"]] if x.get("image") else x.get("images", {}).values())}
+    keep = {link.split("?")[0].rsplit("/", 1)[1] for group in files["scenes"].values() for x in group for link in ([x["image"]] if x.get("image") else x.get("images", {}).values())}
     for name in keep:
         if scene_file(name).exists():
             dest.mkdir(parents=True, exist_ok=True)

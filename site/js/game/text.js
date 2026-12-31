@@ -102,7 +102,7 @@ export const T = {
   // 낮 장사. 손님 번호는 scenes.json의 customer_1 … customer_6. {good} 상품, {n} 개수, {first} 원래 찾던 상품
   counter: {
     count: ['한 개', '두 개', '세 개'], many: (n) => `${n}개`,
-    have: (n) => `${n}개`, gone: '남은 상품이 없어요', debt: '빚', money: '돈', deposit: '맡길 카드', take: (name, price, n) => `${name} 건네기, ${price}, ${n}개 있음`,
+    have: (n) => `${n}개`, gone: '남은 상품이 없어요', debt: '빚', money: '돈', deposit: '맡길 카드', offered: '팔 카드', wanted: '찾는 카드', take: (name, price, n) => `${name} 건네기, ${price}, ${n}개 있음`,
     placed: (i, n) => `${n}개 중 ${i}개 건넴`, paid: (m) => `${m} 받음`, spent: (m) => `${m} 냄`, waiting: (n) => `밖에 ${n}명`, last: '마지막', skip: '빨리 받기', sum: (n, m) => `${n}개 팔아 ${m}`,
     done: '오늘 손님은 여기까지예요.', soldOut: '다 팔려서 일찍 정리했어요.', empty: '진열이 비어서 손님을 못 받았어요.', passed: '가격표를 보고 지나친 사람이 몇 명 있었어요.', total: '오늘 판 돈', close: '저녁으로',
     rumorTitle: '동네 소문', reputationHelp: '높을수록 손님이 늘고, 큰 대회에 나갈 수 있어요.', suspicionHelp: '높으면 감별관이 섞여 들어오고, 더 높으면 가게를 뒤져요.',

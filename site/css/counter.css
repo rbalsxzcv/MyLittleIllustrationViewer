@@ -1,4 +1,4 @@
-/* 낮 장사: 왼쪽 정보판, 가운데 인물 카드, 오른쪽 위 대사판, 오른쪽 아래 내가 낼 카드
+/* 낮 장사와 이벤트: 왼쪽 정보판, 가운데 인물 카드, 오른쪽 위 대사판, 오른쪽 아래 내가 낼 카드
    인물 카드의 자리(--seat)는 정중앙이되, 오른쪽에 --need 만큼은 남도록 왼쪽으로 비킴. 붉은색은 만기가 다가올 때만 */
 .shop { position: relative; height: 100dvh; overflow: hidden; container-type: size; color: #eef3ef; user-select: none; -webkit-user-select: none; }
 .shop-in {
@@ -62,8 +62,6 @@
 
 /* ── 내가 낼 카드 ── */
 .my-cards { flex: none; display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
-.my-cards > .btn { flex: 1; min-height: 46px; padding: 4px .8em; font-size: 1.05em; color: #22292b; background: #f5f0e4; border: 0; border-radius: 5px; }
-.my-cards > .btn.is-main { background: #ffe08a; }
 .play-card { position: relative; flex: none; display: flex; flex-direction: column; width: var(--card); aspect-ratio: 63 / 88; padding: 0 0 .3em; overflow: hidden; font: inherit; font-size: min(1em, 1.05rem); line-height: 1.22; text-align: center; color: #22292b; background: #f5f0e4; border: 0; border-radius: 6px; cursor: pointer; touch-action: pan-x; }
 .play-card[hidden] { display: none; }
 .play-art { flex: 1; min-height: 0; display: grid; place-items: center; }
@@ -91,7 +89,8 @@
 .fan .pack-art { --w: 2.2em; position: absolute; left: 50%; bottom: 0; transform-origin: 50% 100%; transform: translateX(-50%); }
 .fan[data-n="2"] .pack-art:first-child { transform: translateX(-50%) translateX(.3em) rotate(13deg); }
 .fan[data-n="2"] .pack-art:last-child { transform: translateX(-50%) translateX(-.3em) rotate(-9deg); }
-.type.is-needed .fan { animation: nudge 1.5s ease-in-out .9s 3; }
+.type-art { width: 2.4em; height: 3.5em; object-fit: cover; border-radius: 3px; }
+.type.is-needed :is(.fan, .type-art) { animation: nudge 1.5s ease-in-out .9s 3; }
 @keyframes nudge { 0%, 50%, 100% { transform: none; } 12%, 36% { transform: translateY(-.35em) rotate(-3deg); } 24% { transform: translateY(-.35em) rotate(3deg); } }
 .goods { flex: 0 1 auto; display: flex; gap: 8px; min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; scrollbar-width: none; border-radius: 6px; }
 .goods[hidden] { display: none; }
@@ -102,6 +101,18 @@
 .deposit { animation: lay .26s .12s ease-out backwards; }
 .my-cards > .play-card.is-choice { animation: lay .24s .34s ease-out backwards; }
 @keyframes lay { from { transform: translateY(-22%) rotate(-4deg); opacity: 0; } }
+
+/* ── 이벤트: 선택지 글이 길어서 카드가 글에 맞춰 높아지고, 많으면 옆으로 넘김 ── */
+.is-scene .talk { align-self: stretch; max-width: none; }
+.is-scene .words { white-space: pre-line; }
+.my-cards.is-options { align-items: stretch; min-height: 0; overflow: auto hidden; overscroll-behavior: contain; scrollbar-width: none; border-radius: 6px; }
+.is-options > .play-card.is-choice { width: calc((100% - (var(--n) - 1) * 8px) / var(--n)); max-width: calc(var(--card) * 1.7); aspect-ratio: auto; padding-bottom: .5em; animation-delay: .05s; }
+.is-options .play-art { flex: 1 0 auto; height: 17cqh; }
+.is-options .play-card > b { padding-inline: .45em; text-wrap: pretty; }
+.is-options :focus-visible { outline-offset: -3px; }
+
+/* 알림은 정보판 아래 빈자리에 (인물과 내 카드를 가리지 않게) */
+body:has(.shop) .toast { left: max(9px, env(safe-area-inset-left)); bottom: 10px; max-width: clamp(137px, 12.1vh + 99px, 220px); padding: 8px 10px; transform: none; pointer-events: none; }
 
 /* 손을 떠난 카드 */
 .is-flying { position: absolute; left: 0; top: 0; z-index: 20; pointer-events: none; }

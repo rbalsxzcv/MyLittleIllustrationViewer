@@ -1,6 +1,6 @@
-"""일괄 생성: 그림이 없는 게임 카드, 배경, 인물 표정을 모아서 콘티로 그리고, 승인하면 바로 연결.
+"""일괄 생성: 그림이 없는 게임 카드, 배경, 인물 표정, 버튼 카드를 모아서 콘티로 그리고, 승인하면 바로 연결.
 
-에셋 key: card:g001 | background:street | character:rival:smile
+에셋 key: card:g001 | background:street | character:rival:smile | icon:choice_accept
 파일명(g001.webp, street.webp, rival-smile.webp)은 그림이 생기기 전까지 게임 화면에 글자로 보이는 이름과 같습니다.
 """
 import re
@@ -27,9 +27,10 @@ def missing():
             conti = c.get("conti") or ""
             out.append({"key": f"card:{c['id']}", "kind": "card", "id": c["id"], "mood": None, "file": f"{c['id']}.webp", "name": c["name"], "conti": conti, "person": c["kind"] == "character" or bool(_PEOPLE.search(conti))})
     scenes = gamedata.read_scenes()
-    for b in scenes["backgrounds"]:
-        if not (b.get("image") and gamedata._scene_link(b["image"])):
-            out.append({"key": f"background:{b['id']}", "kind": "background", "id": b["id"], "mood": None, "file": f"{b['id']}.webp", "name": b["name"], "conti": b.get("conti") or "", "person": False})
+    for kind in ("background", "icon"):
+        for b in scenes[gamedata.GROUPS[kind]]:
+            if not (b.get("image") and gamedata._scene_link(b["image"])):
+                out.append({"key": f"{kind}:{b['id']}", "kind": kind, "id": b["id"], "mood": None, "file": f"{b['id']}.webp", "name": b["name"], "conti": b.get("conti") or "", "person": False})
     used = _used_moods()
     for c in scenes["characters"]:
         if c["id"] == "narrator":
@@ -59,7 +60,7 @@ def job_input(a, person=None):
     conti = a["conti"].strip()
     if not conti:
         raise ValueError(f"{a['file']}: 콘티가 비어 있어요")
-    if a["kind"] == "background":
+    if a["kind"] in ("background", "icon"):
         return {"name": a["name"], "scene": conti}
     if a["kind"] == "character":
         return {"name": a["name"], "person": f"{conti}, {MOOD_TEXT[a['mood']]}"}
@@ -74,7 +75,7 @@ def link_card(job, card):
 
 
 def target(job):
-    """배경 · 인물 작업이 연결될 곳 → (id, 표정)"""
+    """배경 · 인물 · 버튼 카드 작업이 연결될 곳 → (id, 표정)"""
     _, _, rest = (job.get("asset") or "").partition(":")
     scene_id, _, mood = rest.partition(":")
     return scene_id or None, mood or "normal"

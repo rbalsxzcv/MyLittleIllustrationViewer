@@ -74,7 +74,7 @@ def text(data, key, limit, label=None):
 
 def card_input(data, kind="card"):
     data = data if isinstance(data, dict) else {}
-    if kind == "background":  # 배경에는 사람을 그리지 않음
+    if kind in ("background", "icon"):  # 배경과 버튼 카드에는 사람을 그리지 않음
         data = {**data, "person": ""}
     if kind == "character":
         text(data, "person", 1000, "인물")

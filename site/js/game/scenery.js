@@ -14,11 +14,12 @@ export function characterArt(d, id, mood) {
   return linked ? d.url(linked) : textImage(300, 340, `${id}-${mood}.webp`);
 }
 export const personName = (d, id) => d.scenes.characters.find((x) => x.id === id)?.name ?? '';
-/** 선택지 카드의 그림. kind: accept | decline | pay | talk */
-export function choiceArt(d, kind) {
-  const image = d.scenes.choices?.find((x) => x.id === `choice_${kind}`)?.image;
-  return image ? d.url(image) : textImage(630, 880, `choice_${kind}.webp`);
+/** 버튼 카드의 그림 (choice_accept, type_pack, good_street …). 아직 없으면 null */
+export function iconOf(d, id) {
+  const image = d.scenes.icons?.find((x) => x.id === id)?.image;
+  return image ? d.url(image) : null;
 }
+export const iconArt = (d, id) => iconOf(d, id) ?? textImage(252, 378, `${id}.webp`);
 export function backdropUrl(d, id) {
   const b = d.scenes.backgrounds.find((x) => x.id === id);
   return b?.image ? d.url(b.image) : textImage(960, 540, `${id}.webp`, { size: 22, at: [[0.33, 0.21], [0.84, 0.21]] });

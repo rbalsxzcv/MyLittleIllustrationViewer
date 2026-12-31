@@ -5,7 +5,7 @@ import random
 from . import comfy, config, genai, jobs, prompts, settings
 from .genai import GenError
 
-ASPECTS = {"card": "2:3", "background": "16:9", "character": "2:3"}
+ASPECTS = {"card": "2:3", "background": "16:9", "character": "2:3", "icon": "2:3"}
 
 
 def write_prompt(inp, reasons=(), previous=None, kind="card"):

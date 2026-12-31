@@ -142,19 +142,6 @@
 .saved { min-height: 1.5em; font-weight: 650; }
 
 /* ── 장면 ── */
-.scene { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 100dvh; overflow: hidden; }
-.scene-person { position: absolute; left: 50%; bottom: 22dvh; height: 74dvh; max-width: none; transform: translateX(-50%); }
-.scene-person.is-left { left: 24%; }
-.scene-person.is-right { left: 76%; }
-.scene-box { --edge: max(18px, calc((100% - 1000px) / 2)); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 24px; min-height: 34dvh; padding: 20px max(var(--edge), env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left)); color: var(--paper-ink); background: var(--paper); border-top: 6px solid #6b4329; }
-.scene-box:has(.scene-choices) { grid-template-columns: 1fr 1fr; }
-.scene-box > p { align-self: start; min-height: 4.6em; font-size: 1.1rem; line-height: 1.55; white-space: pre-line; }
-.scene-name { position: absolute; left: max(var(--edge), env(safe-area-inset-left)); top: -22px; padding: 4px 14px; color: #fff6e2; background: #33291d; border-radius: 3px; }
-.scene-box .btn { min-height: 48px; }
-.scene-box .btn:not(.is-main) { color: var(--paper-ink); background: #fbf4e2; border-color: #a8956b; }
-.scene-box .btn.is-main { align-self: end; min-width: 120px; color: #fff6e2; background: #33291d; border-color: #33291d; }
-.scene-box :focus-visible { outline-color: var(--red); }
-.scene-choices { display: grid; gap: 8px; max-height: 62dvh; overflow-y: auto; }
 .ending { position: relative; display: grid; align-items: center; justify-items: end; min-height: 100dvh; padding: 20px max(5vw, env(safe-area-inset-right)) 20px 20px; }
 .ending .slip { position: relative; width: min(520px, 62vw); }
 .ending h1 { font-size: 1.7rem; line-height: 1.2; }
@@ -282,7 +269,6 @@
   .title { row-gap: 8px; } .title h1 { font-size: 2rem; } .title nav { gap: 6px; } .title nav > .btn { min-height: 44px; }
   .play-body { gap: 10px; }
   .foot .btn { min-height: 44px; }
-  .scene-box { padding-top: 16px; } .scene-box > p { font-size: 1rem; min-height: 0; } .scene-choices { gap: 5px; } .scene-box .btn { min-height: 44px; }
   .hand-card > span { height: 1.25em; white-space: nowrap; text-overflow: ellipsis; }
   .battle-act { gap: 4px; padding-block: 4px; }
   .pack-card { flex-basis: 22dvh; } .pack-cards { padding-block: 10px; } .pack-open { gap: 8px; }

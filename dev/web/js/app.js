@@ -13,7 +13,7 @@ import { eventsTab } from './tabs/events.js';
 import { assetsTab } from './tabs/assets.js';
 import { scenesTab } from './tabs/scenes.js';
 
-const TABS = [['create', '카드 만들기', createTab], ['cards', '카드 관리', cardsTab], ['gamecards', '게임 카드', gameCardsTab], ['events', '이벤트', eventsTab], ['scenes', '배경 · 인물', scenesTab], ['assets', '일괄 생성', assetsTab], ['gamesettings', '게임 설정', gameSettingsTab], ['publish', '배포', publishTab], ['settings', '설정', settingsTab]];
+const TABS = [['create', '카드 만들기', createTab], ['cards', '카드 관리', cardsTab], ['gamecards', '게임 카드', gameCardsTab], ['events', '이벤트', eventsTab], ['scenes', '배경 · 인물 · 버튼', scenesTab], ['assets', '일괄 생성', assetsTab], ['gamesettings', '게임 설정', gameSettingsTab], ['publish', '배포', publishTab], ['settings', '설정', settingsTab]];
 const nav = document.getElementById('tabs');
 const main = document.getElementById('main');
 

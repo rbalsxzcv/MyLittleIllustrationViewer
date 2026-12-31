@@ -36,7 +36,12 @@ CHARACTER_RULES = """ASSET: portrait (2:3) picture of one game character, shown 
 - Follow the requested expression exactly.
 - Never put text, letters, a logo, a frame or a border in the picture. The name is only a hint: never write it as text to draw."""
 
-KIND_RULES = {"background": BACKGROUND_RULES, "character": CHARACTER_RULES}
+ICON_RULES = """ASSET: portrait (2:3) picture on a small game card that works like a button. It is shown as small as a thumbnail, and the app writes the label under it.
+- One clear subject (an object or a small still life), large and centered, readable at a glance. Few details, strong shapes and light.
+- Fill the whole picture edge to edge with a fitting background.
+- Never put text, letters, numbers, a logo, a frame or a border in the picture. The name is only a hint: never write it as text to draw."""
+
+KIND_RULES = {"background": BACKGROUND_RULES, "character": CHARACTER_RULES, "icon": ICON_RULES}
 
 PERSON_RULES = """- This card HAS people. Start with the correct count tag (1girl / 1boy / 2girls / 1girl, 1boy ...) and describe exactly the people requested. NEVER write 'no humans'.
 - Keep the requested hair, eyes, outfit, expression and props; do not add other people unless the scene asks for them."""
@@ -162,6 +167,8 @@ def template_prompt(inp, reasons=(), kind="card"):
         head, base = "no humans, scenery", "detailed background, cinematic lighting, depth of field"
     if kind == "character":
         base = "upper body, standing, looking at viewer, detailed background, soft lighting"
+    elif kind == "icon":
+        base = "still life, close-up, centered, detailed background, soft lighting"
     elif kind == "background":
         base = "wide open space, eye level, detailed background, soft lighting"
     prompt = merge_tags(head, *(inp.get(k) or "" for k, _ in FIELDS), base)

@@ -32,7 +32,7 @@ export function publishTab(root) {
     const show = (v) => (v == null ? '없음' : v.toLocaleString('ko-KR'));
     const game = g && [
       g.settings.length ? [h('h3', {}, '게임 설정'), h('ul', { class: 'file-list' }, g.settings.map((x) => h('li', {}, h('span', { class: 'chip' }, '변경'), ` ${x.name}: ${show(x.old)} → `, h('b', {}, show(x.new)))))] : null,
-      group('게임 카드', g.cards), group('이벤트', g.events), group('배경 · 인물', g.scenes),
+      group('게임 카드', g.cards), group('이벤트', g.events), group('배경 · 인물 · 버튼', g.scenes),
       g.drafts ? h('p', { class: 'muted small' }, `초안이라서 빠진 이벤트 ${g.drafts}개`) : null,
       g.problems.length ? [h('p', { class: 'error' }, '아래 문제를 고쳐야 내보낼 수 있어요.'), h('ul', { class: 'issue-list error' }, g.problems.map((x) => h('li', {}, x)))] : null,
     ];

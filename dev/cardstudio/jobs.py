@@ -8,7 +8,7 @@ import secrets
 from . import config, images, store
 from .timeutil import now_iso, stamp
 
-KINDS = ("card", "background", "character")  # 카드 그림, 게임 배경, 게임 인물
+KINDS = ("card", "background", "character", "icon")  # 카드 그림, 게임 배경, 게임 인물, 버튼 카드(선택지, 상품, 상품 종류)
 
 
 def job_dir(job_id):

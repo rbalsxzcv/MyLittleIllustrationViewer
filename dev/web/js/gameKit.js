@@ -90,6 +90,6 @@ export function gamePreview(onScene) {
 }
 /** 내보내기 전 그림도 보이게: 작업 공간의 그림 주소로 바꿈 */
 export const previewScenes = (g) => ({
-  backgrounds: g.scenes.backgrounds.map((b) => (b.image ? { ...b, image: `/ws/scenes/${b.image}` } : b)),
+  ...Object.fromEntries(['backgrounds', 'icons'].map((k) => [k, g.scenes[k].map((b) => (b.image ? { ...b, image: `/ws/scenes/${b.image}` } : b))])),
   characters: g.scenes.characters.map((c) => (c.images ? { ...c, images: Object.fromEntries(Object.entries(c.images).map(([m, f]) => [m, `/ws/scenes/${f}`])) } : c)),
 });

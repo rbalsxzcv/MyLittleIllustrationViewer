@@ -59,7 +59,7 @@ export function startGame(g, { show, save, onExit, test = false, onScene = null 
     if (!s.ended && !s.ev.active && s.ev.pending?.length) begin(g, s.ev.pending.shift());
     ui.commit();
     if (s.ended && !s.ev.active) return show(endingView(g, ui, onExit));
-    if (s.ev.active) return show(sceneView(g, ui, onScene));
+    if (s.ev.active) return show(...sceneView(g, ui, onScene));
     if (s.tour) return show(battleView(g, ui));
     show(...[VIEWS[s.phase](g, ui)].flat()); // [화면, 정리 함수]를 돌려주는 화면도 있음
   }
