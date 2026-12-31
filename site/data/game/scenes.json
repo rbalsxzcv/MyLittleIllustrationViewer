@@ -26,8 +26,8 @@
       "id": "loan_shark",
       "name": "마 부장",
       "images": {
-        "normal": "img/game/scenes/loan_shark-normal.webp?v=1b1b915a2a",
-        "smile": "img/game/scenes/loan_shark-smile.webp?v=1b1b915a2a"
+        "normal": "img/game/scenes/loan_shark-normal.webp?v=1f5c51919e",
+        "smile": "img/game/scenes/loan_shark-smile.webp?v=1f5c51919e"
       }
     },
     {
@@ -113,12 +113,34 @@
       "id": "customer_spy",
       "name": "사나에",
       "images": {
-        "normal": "img/game/scenes/customer_spy-normal.webp?v=d6c5bb40c3"
+        "normal": "img/game/scenes/customer_spy-normal.webp?v=f7769d1e00"
       }
     },
     {
       "id": "narrator",
       "name": ""
+    }
+  ],
+  "icons": [
+    {
+      "id": "choice_accept",
+      "image": "img/game/scenes/choice_accept.webp?v=cf5a74ad29"
+    },
+    {
+      "id": "choice_decline",
+      "image": "img/game/scenes/choice_decline.webp?v=345341a49d"
+    },
+    {
+      "id": "choice_pay",
+      "image": "img/game/scenes/choice_pay.webp?v=ec61ffd09e"
+    },
+    {
+      "id": "choice_close",
+      "image": "img/game/scenes/choice_close.webp?v=ea00148784"
+    },
+    {
+      "id": "type_pack",
+      "image": "img/game/scenes/type_pack.webp?v=c2e10d41d2"
     }
   ]
 }
