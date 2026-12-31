@@ -42,8 +42,9 @@ cd dev
 `TG_DATA_DIR`은 작업물만 옮기고 `site/`는 그대로이므로, 내보내기까지 시험할 때는 프로젝트를 복사해서 실행.
 
 ## 게임 (야간 포일)
-- 배포 주소의 첫 화면. 화면은 `site/index.html`(감상 화면은 `site/gallery.html`) + `site/js/game/` + `site/css/game.css`(작업대), `counter.css`(낮의 계산대), `shop.css`(나머지). 데이터는 `site/data/game/`에만 (`cards.json`에 섞지 않음)
+- 배포 주소의 첫 화면. 화면은 `site/index.html`(감상 화면은 `site/gallery.html`) + `site/js/game/` + `site/css/game.css`(작업대), `counter.css`(낮 장사), `shop.css`(나머지). 데이터는 `site/data/game/`에만 (`cards.json`에 섞지 않음)
 - 규칙은 화면과 나눈 순수 함수로, 난수는 `rng.js`의 시드 난수만. `foiling/score.js`, `bubbles.js`, `guides.js`, `finish.js`는 DOM을 쓰지 않음
+- 인물 그림은 배경까지 그린 원본을 그대로 씀. 배경 제거, 여백 자르기, 단순한 배경을 만들라는 지침을 넣지 않음
 - 마감 단계, 작업 순서, 판정 수치는 `finishes.json`에. JS에 레어도 이름과 수치를 쓰지 않음
 - 가로 화면 전제. 667×320, 844×390, PC 크기에서 확인하고, 세로는 `.rotate` 안내만 보임
 - 화면 문구는 `text.js`에만. 제목은 `TITLE` 하나

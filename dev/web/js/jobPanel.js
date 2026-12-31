@@ -55,8 +55,7 @@ export function jobPanel(job, { onApproved, onChange, scene = null }) {
       return h('div', { class: 'review' }, originalView(a), h('div', { class: 'job-panel' },
         h('label', { class: 'field' }, '연결할 곳', sel(scene.items.map((x) => [x.id, x.name]), target, (v) => (target = v))),
         current.kind === 'character' && h('label', { class: 'field' }, '표정', sel(Object.entries(scene.moods), mood, (v) => (mood = v))),
-        h('button', { class: 'btn primary', onclick: () => approve(a.n) }, `시도 #${a.n} 승인하고 연결`), rejectBtn, redo,
-        current.kind === 'character' && h('p', { class: 'muted small' }, `승인할 때 배경을 지워요 (${state.status.rmbg.model}).${/briaai/i.test(state.status.rmbg.model) ? ' 이 모델은 비상업 라이선스예요.' : ''}`)));
+        h('button', { class: 'btn primary', onclick: () => approve(a.n) }, `시도 #${a.n} 승인하고 연결`), rejectBtn, redo));
     }
     const art = url(`card/${a.n}`);
     const maskUrl = a.mask?.file ? `/history/${current.id}/${a.mask.file}` : null;
@@ -107,11 +106,11 @@ export function jobPanel(job, { onApproved, onChange, scene = null }) {
   }
 
   async function approve(n) {
-    const card = await busy(scene ? '저장하는 중… (처음에는 모델을 불러오느라 오래 걸려요)' : '카드로 등록하는 중…', () => tryApi(() => api.post(url('approve'), { attempt: n, rarity, useMask, target, mood })));
+    const card = await busy(scene ? '저장하는 중…' : '카드로 등록하는 중…', () => tryApi(() => api.post(url('approve'), { attempt: n, rarity, useMask, target, mood })));
     if (!card) return;
     current = (await tryApi(() => api.get(`/api/jobs/${current.id}`))) || current;
     render();
-    if (scene) toast(`장면에 연결했어요${card.note ? `\n${card.note}` : ''}`, 'success', 6000);
+    if (scene) toast('장면에 연결했어요', 'success');
     else toast(`카드를 등록했어요: ${card.name}${card.maskNote ? `\n${card.maskNote}` : ''}`, 'success', 5000);
     onApproved(card);
   }

@@ -6,14 +6,18 @@ const CUSTOMERS = 6; // scenes.json의 customer_1 … customer_6
 
 /** 손님: 번호가 같으면 항상 같은 얼굴. 밤 의뢰를 하는 손님은 모자, 위장한 감별관은 정장 */
 export const faceOf = (look) => (look % CUSTOMERS) + 1;
-export function customerArt(d, look, { spy = false, hidden = false } = {}) {
-  return characterArt(d, spy ? 'customer_spy' : hidden ? 'client' : `customer_${faceOf(look)}`, 'normal');
-}
+export const customerId = ({ kind, look, undercover }) => (kind !== 'foil' ? `customer_${faceOf(look)}` : undercover ? 'customer_spy' : 'client');
 export function characterArt(d, id, mood) {
   if (id === 'narrator') return null;
   const images = d.scenes.characters.find((x) => x.id === id)?.images;
   const linked = images?.[mood] ?? images?.normal;
   return linked ? d.url(linked) : textImage(300, 340, `${id}-${mood}.webp`);
+}
+export const personName = (d, id) => d.scenes.characters.find((x) => x.id === id)?.name ?? '';
+/** 선택지 카드의 그림. kind: accept | decline | pay | talk */
+export function choiceArt(d, kind) {
+  const image = d.scenes.choices?.find((x) => x.id === `choice_${kind}`)?.image;
+  return image ? d.url(image) : textImage(630, 880, `choice_${kind}.webp`);
 }
 export function backdropUrl(d, id) {
   const b = d.scenes.backgrounds.find((x) => x.id === id);

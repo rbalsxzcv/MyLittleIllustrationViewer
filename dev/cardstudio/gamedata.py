@@ -11,7 +11,7 @@ import threading
 
 from PIL import Image
 
-from . import cards, config, cutout, genai, images, jobs, store
+from . import cards, config, images, jobs, store
 
 _lock = threading.RLock()
 EVENT_ID = re.compile(r"^ev_(\d{4,})$")
@@ -463,12 +463,6 @@ def update_scene(kind, scene_id, name, conti=None):
         return data
 
 
-def trim(img):
-    """투명한 여백 자르기 (인물 그림만. 카드 마스크는 자르지 않음)"""
-    box = img.getchannel("A").point(lambda v: 255 if v > 12 else 0).getbbox()
-    return img.crop(box) if box else img
-
-
 def approve_scene(job, n, scene_id, mood="normal"):
     """배경 · 인물 작업 승인 → dev/workspace/scenes/에 저장하고 바로 연결"""
     a = jobs.get_attempt(job, n)
@@ -479,7 +473,6 @@ def approve_scene(job, n, scene_id, mood="normal"):
         item = next((x for x in data["backgrounds" if kind == "background" else "characters"] if x["id"] == scene_id), None)
         if not item:
             raise ValueError("연결할 배경이나 인물을 골라 주세요")
-        note = None
         if kind == "background":
             name = f"{scene_id}.webp"
         else:
@@ -488,27 +481,17 @@ def approve_scene(job, n, scene_id, mood="normal"):
             name = f"{scene_id}-{mood}.webp"
         path = scene_file(name)
         path.parent.mkdir(parents=True, exist_ok=True)
+        # 배경도 인물도 원본을 자르거나 지우지 않고 크기만 줄임
+        original.thumbnail((900, 1600), Image.LANCZOS)
         if kind == "background":
-            out = original.copy()
-            out.thumbnail((900, 1600), Image.LANCZOS)
-            new = lambda: images.save_webp(out, path, 86)  # noqa: E731
             item["image"] = name
         else:
-            if config.FORCE_MOCK:
-                full = original.convert("RGBA")
-                full.putalpha(genai.mock_mask(original.size))
-            else:
-                full, method, warning = cutout.cutout_full(original)
-                note = f"배경 제거 모델 없이 단색 배경만 지웠어요 ({warning or '간단 모드'}). 가장자리를 확인해 주세요" if method == "simple" else None
-            out = trim(full)
-            out.thumbnail((900, 1100), Image.LANCZOS)
-            new = lambda: images.clean_copy(out, "RGBA").save(path, "WEBP", quality=86, method=6, exif=b"", icc_profile=b"")  # noqa: E731
             item.setdefault("images", {})[mood] = name
         store.move_to_trash(path)
-        new()
+        images.save_webp(original, path, 86)
         store.write_json(config.GAME / "scenes.json", data)
     jobs.mark_approved(job, n, scene_id)
-    return {"id": scene_id, "file": name, "note": note, "scenes": data}
+    return {"id": scene_id, "file": name, "scenes": data}
 
 
 # ── 내보내기 ──

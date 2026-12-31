@@ -1,24 +1,26 @@
-// 낮의 가게: 가운데 손님, 왼쪽에 상품 목록, 오른쪽에 손님의 말과 제안
+// 낮 장사: 손님은 큰 인물 카드, 나는 상품 카드나 선택지 카드를 냄
+//   왼쪽은 정보판, 오른쪽 위는 대사판(말, 조건, 원하는 상품), 오른쪽 아래는 내가 낼 카드
 //   돈과 재고는 거래가 끝난 순간 한 번에 바꾸고 저장. 그 뒤는 모두 연출이라 언제 건너뛰어도 됨
 import { h } from '../dom.js';
 import { T } from '../text.js';
 import { won, button, pickLine, fill, openSheet, toast, itemCard, openCard, finishName, finishParts } from '../parts.js';
+import { normalizeFinish } from '../finish.js';
 import { customer, greet, sellGoods, buyOffer, collectBid, sellCard, goodOf, goodsOpen } from '../rules/shop.js';
 import { acceptFoil, quote } from '../rules/foil.js';
 import { valueOf, cardOf } from '../rules/value.js';
 import { repute, nightSlots } from '../rules/state.js';
 import { suspicionStage } from '../rules/day.js';
 import { owed, nextBilling } from '../rules/debt.js';
-import { customerArt, characterArt, faceOf, backdropUrl } from '../scenery.js';
+import { characterArt, choiceArt, customerId, personName, faceOf, backdrop } from '../scenery.js';
 import { goodArt } from './morning.js';
-import { terms, steps, wanted } from './order.js';
-import { options } from '../options.js';
+import { playCard, still, centerOf } from './playCard.js';
+import { terms, stepCounts } from './order.js';
 import { play as sound } from '../sound.js';
 
-const TIMES = { greet: 650, thanks: 950, leave: 420 };
-const still = () => options.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
-const centerOf = (r) => [r.left + r.width / 2, r.top + r.height / 2];
-let openType = null; // 펼쳐 둔 상품 종류. 손님이 바뀌어도 그대로
+const TIMES = { greet: 650, thanks: 950, leave: 380 };
+// 펼쳐 둔 상품 종류와 넘긴 위치. 손님이 바뀌어도 그대로
+let openType = null;
+let scrolled = 0;
 
 export function counterView(g, ui) {
   const { s, d } = g;
@@ -27,6 +29,7 @@ export function counterView(g, ui) {
   let put = 0; // 건넨 개수
   let leaving = false; // 거래가 끝나고 나가는 중
   let swallow = false; // 연출을 건너뛰려고 누른 것은 상품 집기로 치지 않음
+  let keys = false; // 키보드로 하는 중이면 다음 손님의 첫 카드로 초점을 옮김
   let timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const stop = () => {
@@ -34,40 +37,40 @@ export function counterView(g, ui) {
     timers = [];
   };
 
-  // ── 가게와 손님 ──
-  const face = h('img', { class: 'guest', alt: '', draggable: 'false' });
-  const queue = h('div', { class: 'queue', 'aria-hidden': 'true' });
-  const sign = h('div', { class: 'sign', hidden: true }, C.closed);
+  // ── 인물 카드 ──
+  const face = h('img', { alt: '', draggable: 'false' });
+  const nameTag = h('b');
+  const person = h('div', { class: 'person' }, face, nameTag);
+  let who = ''; // 지금 인물의 id
 
-  // ── 왼쪽: 날짜, 빚, 돈, 소문, 상품 ──
+  // ── 왼쪽: 정보판 ──
   const left = s.settings.deadline - s.day;
   const bill = nextBilling(s.day, s.settings) - s.day;
   const cash = h('output', {});
-  const till = h('div', { class: 'till' }, cash);
-  const rumor = h('button', { type: 'button', class: 'rumor', onclick: showRumor });
-  const list = h('div', { class: 'goods', role: 'group' });
-  const icons = h('div', { class: 'types' });
-  const side = h('div', { class: 'left' },
-    h('div', { class: 'wall' },
-      h('div', { class: `calendar${left <= 7 ? ' is-close' : ''}` }, h('b', {}, T.hud.day(s.day)), h('span', {}, T.hud.dday(left))),
-      h('div', { class: 'iou' }, h('b', {}, C.iou), h('span', {}, won(owed(s.debt))), h('span', { class: bill <= 1 ? 'is-close' : null }, T.hud.next(bill)))),
-    till, rumor, h('div', { class: 'shelf' }, icons, list));
+  const suspicion = h('span');
+  const reputation = h('span');
+  const outside = h('p', { class: 'outside' });
+  const skipper = button(C.skip, skip);
+  const info = h('section', { class: 'board info' },
+    h('p', { class: 'info-day' }, h('b', {}, T.hud.day(s.day)), h('span', { class: left <= 7 ? 'is-close' : null }, T.hud.dday(left))),
+    h('p', { class: 'info-row is-money' }, h('span', {}, C.money), cash),
+    h('p', { class: 'info-row' }, h('span', {}, C.debt), h('b', {}, won(owed(s.debt)))),
+    h('p', { class: `info-next${bill <= 1 ? ' is-close' : ''}` }, T.hud.next(bill)),
+    h('button', { type: 'button', class: 'rumor', onclick: showRumor }, h('span', { class: 'info-row' }, h('span', {}, T.hud.suspicion), suspicion), h('span', { class: 'info-row' }, h('span', {}, T.hud.reputation), reputation)),
+    outside, h('div', { class: 'info-acts' }, button(T.hud.menu, ui.menu), skipper));
 
-  // ── 오른쪽: 말, 용건, 할 일 ──
-  const words = h('p');
-  const order = h('div', { class: 'say-order', 'aria-hidden': 'true' });
-  const say = h('div', { class: 'say' }, words, order);
+  // ── 오른쪽: 대사판과 내가 낼 카드 ──
+  const words = h('p', { class: 'words' });
+  const order = h('div', { class: 'slots', 'aria-hidden': 'true' });
   const matter = h('div', { class: 'matter' });
-  const acts = h('div', { class: 'acts' });
-  const outside = h('span', { class: 'outside' });
+  const board = h('section', { class: 'board talk' }, words, order, matter);
+  const icons = h('div', { class: 'types' });
+  const list = h('div', { class: 'goods', role: 'group' });
+  const hand = h('div', { class: 'my-cards' });
   const heard = h('p', { class: 'sr', 'aria-live': 'polite' }); // 화면 읽기: 말과 주문을 한 문장으로
-  const talk = h('div', { class: 'right' }, say, matter, acts);
 
-  const root = h('section', { class: 'shop', onpointerdown: hurry },
-    h('div', { class: 'shop-in' },
-      h('div', { class: 'scene-art', style: `background-image:url("${backdropUrl(d, 'shop_day')}")` }, queue, sign),
-      face, side, talk, heard,
-      h('div', { class: 'corner' }, button(T.hud.menu, ui.menu, { cls: 'shop-menu' }), outside)));
+  const root = h('section', { class: 'shop', onpointerdown: hurry }, backdrop(d, 'shop_day'),
+    h('div', { class: 'shop-in' }, info, h('div', { class: 'seat' }, person), h('div', { class: 'right' }, board, hand), heard));
 
   function showRumor() {
     openSheet(C.rumorTitle, h('dl', { class: 'help' },
@@ -77,7 +80,8 @@ export function counterView(g, ui) {
 
   /** 돈과 소문. from이 있으면 숫자가 거기서부터 움직임 */
   function paintMoney(from = s.money) {
-    rumor.textContent = C.rumor(Math.round(s.reputation), T.suspicion[suspicionStage(s, d)]);
+    suspicion.textContent = T.suspicion[suspicionStage(s, d)];
+    reputation.textContent = Math.round(s.reputation);
     const to = s.money;
     const begin = performance.now();
     const step = (now) => {
@@ -89,52 +93,56 @@ export function counterView(g, ui) {
   }
 
   /** el을 화면 위에 띄워 두 자리 사이를 옮긴 뒤 치움. stops: [x, y, 크기, 투명도] */
-  function fly(el, stops, ms, cls = '') {
+  function fly(el, stops, ms) {
     if (still()) return;
-    if (cls) el.classList.add(cls);
     el.classList.add('is-flying');
     root.append(el);
-    const [ox, oy] = centerOf(el.getBoundingClientRect());
-    el.animate(stops.map(([x, y, k = 1, opacity = 1]) => ({ transform: `translate(${x - ox}px, ${y - oy}px) scale(${k})`, opacity })), { duration: ms, easing: 'cubic-bezier(.3, .7, .35, 1)' }).onfinish = () => el.remove();
+    el.animate(stops.map(([x, y, k = 1, opacity = 1]) => ({ transform: `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${k})`, opacity })), { duration: ms, easing: 'cubic-bezier(.3, .7, .35, 1)' }).onfinish = () => el.remove();
   }
-  const chest = () => {
-    const r = face.getBoundingClientRect();
-    return [r.left + r.width / 2, r.top + r.height * 0.6];
-  };
-  /** 오간 돈: 받으면 손님 쪽에서 등록기로, 내면 반대로 */
-  function flyMoney(amount) {
-    const at = centerOf(till.getBoundingClientRect());
-    const guest = centerOf(say.getBoundingClientRect());
-    const way = amount > 0 ? [guest, at] : [at, guest];
-    fly(h('span', { class: 'cash' }, `${amount > 0 ? '+' : '−'}${won(Math.abs(amount))}`), [way[0], [...way[0], 1.1], [...way[1], 0.8, 0.6]], 620);
+  const move = (frames, ms, easing = 'ease-out') => still() || person.animate(frames, { duration: ms, easing });
+  const nod = () => move([{ transform: 'none' }, { transform: 'translateY(1.6%) rotate(.7deg)' }, { transform: 'none' }], 260, 'ease-in-out');
+  /** 표정이 바뀌면 카드를 뒤집고, 그 표정의 그림이 없으면 끄덕이기만 */
+  function react(mood) {
+    const src = characterArt(d, who, mood);
+    if (!mood || src === characterArt(d, who, 'normal')) return nod();
+    if (still()) return (face.src = src);
+    move([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 320, 'ease-in-out');
+    later(() => (face.src = src), 160);
   }
 
   // ── 상품: 종류 아이콘 → 목록 → 손님에게 ──
   const open = goodsOpen(g);
   const stock = (p) => (s.stock[p.key] ?? 0) - (!leaving && c?.good === p.key ? put : 0);
+  const ready = () => !leaving && !swallow;
   const rows = open.map((p) => {
-    const art = goodArt(p);
-    const count = h('span');
-    const el = h('button', { type: 'button', class: 'stock' }, art, h('span', { class: 'stock-text' }, h('b', {}, p.name), h('span', { class: 'price-tag' }, won(s.price[p.key])), count));
-    grab(el, p, art);
+    const count = h('span', { class: 'play-count' });
+    const el = playCard({ art: goodArt(p), title: p.name, lines: [h('strong', { class: 'play-line' }, won(s.price[p.key])), count], cls: 'is-good', ready, play: (from) => ready() ? give(p, from, el) : swallow || serve() });
     return { p, el, paint() {
       const n = stock(p);
-      count.textContent = n ? C.have(n) : C.gone;
-      el.setAttribute('aria-label', n ? C.take(p.name, won(s.price[p.key]), n) : `${p.name} ${C.gone}`);
-      el.setAttribute('aria-disabled', String(!n));
+      el.hidden = n <= 0; // 재고가 있는 상품만
+      count.textContent = C.have(n);
+      el.setAttribute('aria-label', C.take(p.name, won(s.price[p.key]), n));
     } };
   });
+  const none = h('p', { class: 'goods-none' }, C.gone);
   const types = [...new Set(open.map((p) => p.type))].map((key) => {
     const goods = open.filter((p) => p.type === key);
     const name = d.balance.goodTypes[key] ?? goods[0].name;
     const el = h('button', { type: 'button', class: 'type', onclick: () => {
       openType = openType === key ? null : key;
+      scrolled = 0;
       sound('tap');
       paintTypes();
     } }, h('span', { class: 'fan', 'data-n': Math.min(2, goods.length) }, goods.slice(0, 2).reverse().map(goodArt)), h('b', {}, name));
     icons.append(el);
     return { key, name, el };
   });
+  list.addEventListener('scroll', () => list.offsetWidth && (scrolled = list.scrollLeft), { passive: true });
+  list.addEventListener('wheel', (e) => {
+    if (!e.deltaY || list.scrollWidth <= list.clientWidth) return;
+    e.preventDefault();
+    list.scrollLeft += e.deltaY;
+  }, { passive: false });
   if (!types.some((t) => t.key === openType)) openType = null;
   function paintTypes() {
     for (const t of types) {
@@ -145,59 +153,17 @@ export function counterView(g, ui) {
     const now = types.find((t) => t.key === openType);
     list.hidden = !now;
     if (!now) return;
-    const shown = rows.filter((r) => r.p.type === now.key).map((r) => r.el);
+    const mine = rows.filter((r) => r.p.type === now.key);
+    const shown = [...mine.map((r) => r.el), none];
+    none.hidden = mine.some((r) => !r.el.hidden);
     list.setAttribute('aria-label', now.name);
+    const at = scrolled;
     if (shown.length !== list.children.length || shown.some((el, i) => el !== list.children[i])) list.replaceChildren(...shown);
+    list.scrollLeft = at;
   }
   function paintGoods() {
     rows.forEach((r) => r.paint());
     paintTypes();
-  }
-
-  /** 옆으로 끌면 손을 따라오고, 손님에게 놓으면 건네짐. 누르기만 해도 건네짐 (위아래로 밀면 목록이 스크롤됨) */
-  function grab(el, p, art) {
-    let from = null;
-    let ghost = null;
-    let dragged = false;
-    const drop = (e, ok) => {
-      if (!from) return;
-      from = null;
-      root.classList.remove('is-offering');
-      if (!ghost) return;
-      const at = centerOf(ghost.getBoundingClientRect());
-      ghost.remove();
-      ghost = null;
-      const zone = face.getBoundingClientRect();
-      if (ok && c?.kind === 'buy' && e.clientX > zone.left - 12 && e.clientX < zone.right + 24) give(p, at);
-      else fly(goodArt(p), [at, centerOf(art.getBoundingClientRect())], 200, 'is-held');
-    };
-    el.addEventListener('pointerdown', (e) => {
-      dragged = false;
-      if (e.button || el.getAttribute('aria-disabled') === 'true' || leaving || swallow) return;
-      from = [e.clientX, e.clientY];
-      el.setPointerCapture(e.pointerId);
-    });
-    el.addEventListener('pointermove', (e) => {
-      if (!from) return;
-      if (!ghost) {
-        if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 8) return;
-        dragged = true;
-        ghost = goodArt(p);
-        ghost.classList.add('is-held', 'is-flying');
-        root.append(ghost);
-        root.classList.add('is-offering');
-      }
-      const r = root.getBoundingClientRect();
-      ghost.style.transform = `translate(${e.clientX - r.left}px, ${e.clientY - r.top}px) translate(-50%, -50%) rotate(-5deg)`;
-    });
-    el.addEventListener('pointerup', (e) => drop(e, true));
-    el.addEventListener('pointercancel', (e) => drop(e, false));
-    el.addEventListener('click', () => {
-      if (dragged) return (dragged = false);
-      if (swallow) return;
-      if (leaving) return serve(); // 키보드로 건너뛰기
-      if (el.getAttribute('aria-disabled') !== 'true') give(p, centerOf(art.getBoundingClientRect()));
-    });
   }
 
   function speak(lines, extra = {}) {
@@ -207,30 +173,37 @@ export function counterView(g, ui) {
   const whole = (text) => text?.replaceAll(' ', '\u00a0'); // '세 개'가 두 줄로 갈라지지 않게
   const names = () => ({ good: whole(goodOf(d, c.good).name), n: whole(C.count[c.n - 1] ?? C.many(c.n)), first: whole(c.first && goodOf(d, c.first).name) });
 
+  const ask = () => speak(C.voices[faceOf(c.look)][c.first ? 'swap' : 'order'], names());
+
   /** 상품 하나를 손님에게. 주문과 다르면 제자리로 돌아옴 */
-  function give(p, from) {
+  function give(p, from, el) {
     if (c?.kind !== 'buy' || leaving) return;
     const voice = C.voices[faceOf(c.look)];
+    const copy = h('span', { class: 'fly-good' }, goodArt(p));
     if (p.key !== c.good) {
       sound('tap');
       heard.textContent = speak(voice.wrong, names());
-      fly(goodArt(p), [from, chest(), chest(), from], 560, 'is-held');
+      nod();
+      fly(copy, [from, centerOf(person), centerOf(person), centerOf(el)], 560);
       return;
     }
-    fly(goodArt(p), [from, chest(), [...chest(), 0.7, 0]], 330, 'is-held');
-    order.children[put]?.classList.add('is-done');
+    const slot = order.children[put];
+    fly(copy, [from, centerOf(person), [...centerOf(slot), 0.6, 0.3]], 360);
+    slot.classList.add('is-done');
     put++;
     sound('flip');
     if (put < c.n) {
+      nod();
+      ask(); // 다른 상품을 냈을 때의 말이 남아 있지 않게
       heard.textContent = C.placed(put, c.n);
       return paintGoods();
     }
     const n = c.n;
-    settle(() => sellGoods(g, c), n >= d.balance.customers.most ? voice.many : n === 1 ? voice.one : voice.got, voice.out);
+    settle(() => sellGoods(g, c), n >= d.balance.customers.most ? voice.many : n === 1 ? voice.one : voice.got, { bye: voice.out, mood: 'smile' });
   }
 
   /** 거래를 끝냄: 규칙을 한 번 적용하고 저장한 뒤 인사하고 내보냄 */
-  function settle(rule, lines, bye = null, name = 'coin') {
+  function settle(rule, lines, { bye = null, name = 'coin', mood = null } = {}) {
     if (leaving) return;
     const before = s.money;
     rule();
@@ -239,15 +212,15 @@ export function counterView(g, ui) {
     ui.commit();
     const paid = s.money - before;
     heard.textContent = `${speak(lines)} ${paid ? (paid > 0 ? C.paid : C.spent)(won(Math.abs(paid))) : ''}`;
-    acts.replaceChildren();
+    clearHand();
     sound(name);
-    if (paid) flyMoney(paid);
+    react(mood);
     paintMoney(before);
     paintGoods();
     paintQueue();
     later(() => {
       if (bye) speak(bye);
-      root.classList.add('is-leaving');
+      later(() => root.classList.add('is-leaving'), bye ? 260 : 0);
       later(serve, TIMES.leave + (bye ? 260 : 0));
     }, TIMES.thanks);
   }
@@ -255,7 +228,7 @@ export function counterView(g, ui) {
   /** 나가는 연출 중에 아무 데나 누르면 바로 다음 손님 */
   function hurry(e) {
     swallow = false;
-    if (!leaving || e.target.closest('.shop-menu, .rumor, .skip, .type')) return;
+    if (!leaving || e.target.closest('.info button, .type')) return;
     swallow = true;
     addEventListener('pointerup', () => setTimeout(() => (swallow = false)), { once: true });
     serve();
@@ -263,61 +236,76 @@ export function counterView(g, ui) {
 
   function paintQueue() {
     const n = Math.max(0, s.customers.length - s.at - (leaving ? 0 : 1));
-    queue.replaceChildren(...Array.from({ length: Math.min(6, n) }, () => h('i')));
     outside.textContent = n ? C.waiting(n) : C.last;
   }
 
-  // ── 고를 일이 있는 손님: [말, 용건, 할 일] ──
-  function cardSlip(item, note) {
-    return h('button', { type: 'button', class: 'card-slip', onclick: () => openCard(g, item) }, itemCard(d, item).el,
-      h('span', {}, h('b', {}, cardOf(d, item.card).name), h('span', {}, finishName(d, item.finish)), h('span', {}, C.market(won(valueOf(s, d, item)))), note));
-  }
+  // ── 고를 일이 있는 손님: [말, 조건, 내려놓을 카드와 낼 카드] ──
+  const market = (item, note) => h('div', {}, h('p', {}, h('b', {}, cardOf(d, item.card).name), ` · ${finishName(d, item.finish)}`), h('p', {}, C.market(won(valueOf(s, d, item)))), note);
+  /** 손님이 내려놓은 카드. 누르면 zoom을 크게 봄 */
+  const deposit = (item, zoom = item) => h('button', { type: 'button', class: 'deposit', 'aria-label': `${C.deposit}: ${cardOf(d, item.card).name}`, onclick: () => openCard(g, zoom) }, itemCard(d, item).el);
+  const choice = (kind, title, run, { why = null } = {}) => playCard({
+    art: h('img', { src: choiceArt(d, kind), alt: '', draggable: 'false' }), title, cls: 'is-choice', disabled: !!why, lines: why ? [h('span', { class: 'play-line' }, why)] : [],
+    ready, play: (from) => {
+      if (!ready()) return swallow || serve();
+      const { width } = hand.lastChild.getBoundingClientRect();
+      const copy = h('span', { class: 'play-card is-choice', style: `width:${width}px` }, h('span', { class: 'play-art' }, h('img', { src: choiceArt(d, kind), alt: '' })), h('b', {}, title));
+      fly(copy, [from, centerOf(person), [...centerOf(person), 0.7, 0]], 380);
+      run();
+    },
+  });
   const choices = {
     offer() {
       const poor = s.money < c.ask;
-      return [fill(pickLine(C.offer, c.line), { ask: won(c.ask) }), cardSlip(c.item, poor && h('em', {}, C.poor)), [
-        button(C.offerNo, () => settle(() => {}, C.offerNoBye, null, 'tap')),
+      return [fill(pickLine(C.offer, c.line), { ask: won(c.ask) }), market(c.item, poor && h('em', {}, C.poor)), [
+        button(C.offerNo, () => settle(() => {}, C.offerNoBye, { name: 'tap' })),
         button(C.offerYes(won(c.ask)), () => settle(() => buyOffer(g, c), C.offerYesBye), { main: true, disabled: poor })]];
     },
     collect() {
       const bid = collectBid(g, c);
-      return [fill(pickLine(C.collect, c.line), { pay: won(bid.pay) }), cardSlip(bid.item, h('strong', {}, C.pays(won(bid.pay)))), [
-        button(C.collectNo, () => settle(() => {}, C.collectNoBye, null, 'tap')),
+      return [fill(pickLine(C.collect, c.line), { pay: won(bid.pay) }), market(bid.item, h('strong', {}, C.pays(won(bid.pay)))), [
+        button(C.collectNo, () => settle(() => {}, C.collectNoBye, { name: 'tap' })),
         button(C.collectYes, () => settle(() => sellCard(g, bid.item.uid, bid.pay), C.collectYesBye), { main: true })]];
     },
     foil() {
       const q = quote(g, c.card, c.to);
       const full = s.jobs.length >= nightSlots(g) * 3;
       const job = { card: c.card, to: c.to, fee: c.fee, penalty: q.penalty, days: C.days(c.days) };
-      return [pickLine(c.undercover ? C.spy : C.foil, c.line), h('div', { class: 'memo' },
-        h('p', { class: 'memo-look' }, c.undercover ? C.spyLook : C.plainLook),
-        h('p', {}, h('b', {}, cardOf(d, c.card).name), ` → ${finishParts(d, c.to).join(', ')}`),
-        h('div', { class: 'memo-body' }, wanted(g, job), terms(job, q)), steps(q), full && h('em', {}, C.full)), [
-        button(C.foilNo, () => settle(() => repute(g, c.undercover ? 0 : d.balance.reputation.refuse), c.undercover ? C.spyBye : C.foilNoBye, null, 'tap')),
-        button(C.foilYes, takeJob, { main: true, disabled: full })]];
+      const plain = { card: c.card, finish: normalizeFinish({}, d.finishes), genuine: true, quality: 1 };
+      return [pickLine(c.undercover ? C.spy : C.foil, c.line), h('div', { class: 'terms' },
+        h('p', { class: 'terms-look' }, c.undercover ? C.spyLook : C.plainLook),
+        h('p', {}, h('b', {}, cardOf(d, c.card).name), ` → ${finishParts(d, c.to).join(', ')}`), terms(job, q), stepCounts(q)), [
+        deposit(plain, { ...plain, finish: c.to, genuine: false }),
+        choice('accept', C.foilYes, takeJob, { why: full && C.full }),
+        choice('decline', C.foilNo, () => settle(() => repute(g, c.undercover ? 0 : d.balance.reputation.refuse), c.undercover ? C.spyBye : C.foilNoBye, { name: 'tap', mood: 'angry' }))]];
     },
   };
   function takeJob() {
     if (leaving) return;
-    if (!c.undercover) return settle(() => acceptFoil(g, c), C.foilYesBye);
+    if (!c.undercover) return settle(() => acceptFoil(g, c), C.foilYesBye, { mood: 'smile' });
     acceptFoil(g, c);
     s.at++;
     leaving = true;
     ui.commit();
-    acts.replaceChildren();
+    clearHand();
     paintMoney();
     sound('fail');
     openSheet(T.suspicion[2], h('p', {}, C.caught), { onClose: serve });
   }
 
+  const watchKeys = () => (keys ||= hand.contains(document.activeElement) && document.activeElement.matches(':focus-visible'));
+  function clearHand() {
+    watchKeys();
+    if (c.kind !== 'buy') hand.replaceChildren();
+  }
+
   /** 다음 손님을 맞음 */
   function serve() {
     stop();
+    watchKeys();
     leaving = false;
     put = 0;
     order.replaceChildren();
     matter.replaceChildren();
-    acts.replaceChildren();
     root.classList.remove('is-leaving');
     c = greet(s);
     if (c?.kind === 'collect' && !collectBid(g, c)) { // 찾던 카드를 오늘 이미 팔았음
@@ -326,35 +314,36 @@ export function counterView(g, ui) {
     }
     paintMoney();
     if (!c) return close();
-    const n = faceOf(c.look);
-    if (c.kind === 'foil') enter(c.undercover ? 'customer_spy' : 'client', customerArt(d, c.look, { spy: c.undercover, hidden: !c.undercover }));
-    else enter(`customer_${n}`, customerArt(d, c.look));
+    enter(customerId(c));
     sound('door');
     if (c.kind === 'buy') {
       c.n = Math.min(c.n, s.stock[c.good]);
-      const voice = C.voices[n];
-      order.replaceChildren(...Array.from({ length: c.n }, () => goodArt(goodOf(d, c.good))));
-      const ask = () => speak(c.first ? voice.swap : voice.order, names());
+      order.replaceChildren(...Array.from({ length: c.n }, () => h('span', {}, goodArt(goodOf(d, c.good)))));
       heard.textContent = ask();
-      speak(voice.in);
+      speak(C.voices[faceOf(c.look)].in);
       later(ask, TIMES.greet);
-      acts.replaceChildren(button(C.skip, skip, { cls: 'skip' }));
+      if (hand.firstChild !== icons) hand.replaceChildren(icons, list);
     } else {
-      const [line, body, buttons] = choices[c.kind]();
+      const [line, body, cards] = choices[c.kind]();
       words.textContent = heard.textContent = line;
       matter.replaceChildren(body);
-      matter.scrollTop = 0;
-      acts.replaceChildren(...buttons);
+      board.scrollTop = 0;
+      hand.replaceChildren(...cards);
     }
+    skipper.hidden = c.kind !== 'buy';
     paintGoods();
     paintQueue();
+    if (keys && !hand.contains(document.activeElement)) hand.querySelector('button:not([hidden], .deposit)')?.focus();
+    keys = false;
     const next = s.customers[s.at + 1];
-    if (next && next.kind !== 'foil') new Image().src = customerArt(d, next.look);
+    if (next) new Image().src = characterArt(d, customerId(next), 'normal');
   }
-  function enter(id, src) {
-    face.src = src;
-    face.className = `guest is-${id}`;
-    if (!still()) face.animate([{ transform: 'translateX(-50%) scale(.86)', opacity: 0 }, { transform: 'translateX(-50%)', opacity: 1 }], { duration: 300, easing: 'ease-out' });
+  /** 카드를 나눠 주듯 위에서 날아와 놓임 */
+  function enter(id) {
+    who = id;
+    face.src = characterArt(d, id, 'normal');
+    nameTag.textContent = personName(d, id);
+    move([{ transform: 'translate(45%, -115%) rotate(14deg)' }, { transform: 'translate(0, 1%) rotate(-.8deg)', offset: 0.8 }, { transform: 'none' }], 380, 'cubic-bezier(.2, .7, .3, 1)');
   }
 
   /** 사러 온 손님은 한꺼번에. 고를 일이 있는 손님 앞에서 멈춤 */
@@ -372,38 +361,34 @@ export function counterView(g, ui) {
     if (n && c) toast(C.sum(n, won(s.money - before)));
   }
 
-  /** 하루 끝: 영수증과 팻말 */
+  /** 하루 끝 */
   function close() {
     const sold = s.books.filter((b) => b.kind === 'packs').reduce((n, b) => n + b.amount, 0);
     const notes = [s.soldOut ? (sold ? C.soldOut : C.empty) : C.done, s.passed > 1 && C.passed].filter(Boolean);
-    sign.hidden = false;
-    face.remove();
-    say.remove();
+    person.remove();
     outside.remove();
-    queue.replaceChildren();
-    paintGoods();
-    side.querySelector('.shelf').inert = true;
-    heard.textContent = notes.join(' ');
-    matter.replaceChildren(h('div', { class: 'receipt' }, notes.map((x) => h('p', {}, x)), h('p', { class: 'receipt-sum' }, h('span', {}, C.total), h('b', {}, won(sold)))));
-    acts.replaceChildren(button(C.close, ui.next, { main: true }));
+    skipper.remove();
+    words.textContent = heard.textContent = notes.join(' ');
+    matter.replaceChildren(h('p', { class: 'info-row' }, h('span', {}, C.total), h('b', {}, won(sold))));
+    hand.replaceChildren(button(C.close, ui.next, { main: true }));
   }
 
   /** 문을 열자마자 들이닥친 수색 */
   function raid() {
     const r = s.raid;
     const R = C.raid;
-    enter('inspector', characterArt(d, 'inspector', 'normal'));
+    enter('inspector');
     words.textContent = R.say;
     heard.textContent = `${R.title}. ${R.text(r.taken.length, won(r.fine))}`;
-    matter.replaceChildren(h('div', { class: 'memo is-official' }, h('b', {}, R.title), h('p', {}, R.text(r.taken.length, won(r.fine))),
+    matter.replaceChildren(h('div', { class: 'terms' }, h('p', {}, h('b', {}, R.title)), h('p', {}, R.text(r.taken.length, won(r.fine))),
       r.taken.length ? h('p', {}, r.taken.map((x) => cardOf(d, x).name).join(', ')) : null, r.jobs ? h('p', {}, R.jobs) : null));
-    acts.replaceChildren(button(R.ok, () => {
+    skipper.hidden = true;
+    hand.replaceChildren(button(R.ok, () => {
       s.raid = null;
       ui.commit();
       serve();
     }, { main: true }));
     paintMoney();
-    paintGoods();
     outside.textContent = '';
   }
 

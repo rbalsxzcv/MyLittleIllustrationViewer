@@ -184,21 +184,22 @@ class SceneTest(GameBase):
         self.assertTrue((config.SITE / link.split("?")[0]).exists())
         self.assertFalse(link.startswith("/"))
 
-    def test_character_is_cut_out_and_linked_per_mood(self):
+    def test_character_keeps_whole_picture_and_is_linked_per_mood(self):
         self.assertIn("인물", self.call("post", "/api/jobs", {"kind": "character", "input": {"name": "x"}}, 400)["error"])
         job = self.draw("character", person="안경 쓴 감별관")
         self.assertNotIn("no humans", job["attempts"][0]["prompt"])
-        self.assertIn("simple background", job["attempts"][0]["prompt"])
-        self.assertNotIn("white background", job["attempts"][0]["prompt"])
-        self.assertNotIn("white background", prompts.writer_prompt(job["input"], "", kind="character"))
+        self.assertEqual(job["input"]["scene"], "", "배경 지시를 몰래 넣지 않음")
+        for sent in (job["attempts"][0]["prompt"], prompts.writer_prompt(job["input"], "", kind="character")):
+            self.assertNotRegex(sent.lower(), r"(simple|plain|white|blank|clean|empty) background|clean silhouette|단조로운|단색")
         self.call("post", f"/api/jobs/{job['id']}/approve", {"attempt": 1, "target": "inspector", "mood": "crying"}, 400)
         self.call("post", f"/api/jobs/{job['id']}/approve", {"attempt": 1, "target": "nobody"}, 400)
         self.call("post", f"/api/jobs/{job['id']}/approve", {"attempt": 1, "target": "inspector", "mood": "smile"})
         from PIL import Image
 
         img = Image.open(gamedata.scenes_dir() / "inspector-smile.webp")
-        self.assertEqual(img.mode, "RGBA")
-        self.assertEqual(img.getchannel("A").getextrema()[1], 255)
+        original = Image.open(jobs.original_path(job, job["attempts"][0]))
+        self.assertEqual(img.mode, "RGB", "배경을 지우지 않음")
+        self.assertAlmostEqual(img.width / img.height, original.width / original.height, 2, "자르지 않음")
         self.assertEqual(cards.read_all(), [], "카드로 등록되지 않음")
         self.assertEqual(self.call("get", "/api/jobs"), [], "카드 작업 목록에는 안 나옴")
         self.assertEqual(len(self.call("get", "/api/jobs?kind=character")), 1)

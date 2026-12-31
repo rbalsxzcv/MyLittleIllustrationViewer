@@ -3,7 +3,7 @@ import { h } from '../dom.js';
 import { T } from '../text.js';
 import { fill, won } from '../parts.js';
 import { currentNode, next, statOf } from '../rules/events.js';
-import { characterArt, backdrop } from '../scenery.js';
+import { characterArt, backdrop, personName } from '../scenery.js';
 import { play as sound } from '../sound.js';
 
 export function sceneView(g, ui, onScene) {
@@ -32,7 +32,7 @@ export function sceneView(g, ui, onScene) {
     const { node, event } = c;
     if (node.type === 'line') mood = { who: node.speaker, look: node.expression ?? 'normal', text: node.text, side: node.position ?? (node.speaker === 'me' ? 'left' : 'center') };
     const art = mood && characterArt(d, mood.who, mood.look);
-    const name = d.scenes.characters.find((x) => x.id === mood?.who)?.name ?? '';
+    const name = personName(d, mood?.who);
     el.replaceChildren(
       backdrop(d, node.background ?? event.background),
       art ? h('img', { class: `scene-person is-${mood.side}`, src: art, alt: '' }) : '',

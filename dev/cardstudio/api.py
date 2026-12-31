@@ -78,11 +78,10 @@ def card_input(data, kind="card"):
         data = {**data, "person": ""}
     if kind == "character":
         text(data, "person", 1000, "인물")
-        data = {"scene": "단조로운 배경, 혼자 서 있음", **{k: v for k, v in data.items() if v}}
     return {
         "name": text(data, "name", 40, "카드 이름"),
         "person": text(data, "person", 1000),
-        "scene": text(data, "scene", 2000, "장면"),
+        "scene": text(data, "scene", 2000, None if kind == "character" else "장면"),  # 인물은 비우면 어울리는 곳을 골라 그림
         "composition": text(data, "composition", 500),
         "mood": text(data, "mood", 500),
         "extra": text(data, "extra", 1000),

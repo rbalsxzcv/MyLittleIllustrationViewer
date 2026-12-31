@@ -41,7 +41,7 @@ export function scenesTab(root, { select }) {
   }
 
   function paint() {
-    const inputs = { name: h('input', { maxlength: 40 }), main: h('textarea', { rows: 4, placeholder: kind === 'background' ? '장소, 시간대, 놓인 물건. 사람은 그리지 않아요' : '외형, 의상, 표정. 허리 위로 정면을 그려요' }), mood: h('textarea', { rows: 2, placeholder: '조명, 색감' }) };
+    const inputs = { name: h('input', { maxlength: 40 }), main: h('textarea', { rows: 4, placeholder: kind === 'background' ? '장소, 시간대, 놓인 물건. 사람은 그리지 않아요' : '외형, 의상, 표정, 있는 곳. 배경까지 그대로 큰 카드가 돼요. 있는 곳을 비우면 어울리는 곳으로 그려요' }), mood: h('textarea', { rows: 2, placeholder: '조명, 색감' }) };
     const now = items().find((x) => x.id === target);
     if (now) {
       inputs.name.value = now.name;

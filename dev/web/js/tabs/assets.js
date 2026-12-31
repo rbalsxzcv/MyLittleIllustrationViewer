@@ -137,7 +137,7 @@ export function assetsTab(root) {
     if (!(await confirmBox('모두 승인할까요?', `그린 그림 ${ready.length}개를 가장 최근 시도로 승인하고 연결해요.\n게임 카드 그림은 카드 관리에 공개 카드로 등록돼요.`, { ok: '모두 승인' }))) return;
     let stop = false;
     let done = 0;
-    await busy(`승인하는 중… (${ready.length}개, 인물은 배경을 지우느라 오래 걸려요)`, async () => {
+    await busy(`승인하는 중… (${ready.length}개)`, async () => {
       for (const a of ready) {
         if (stop) break;
         // 표정과 연결할 곳은 서버가 작업 기록에서 찾음

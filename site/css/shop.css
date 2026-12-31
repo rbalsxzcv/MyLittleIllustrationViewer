@@ -91,6 +91,7 @@
 .order-grid { display: grid; grid-template-columns: 104px 1fr; gap: 10px 14px; align-items: start; }
 .order-card { padding: 0; background: none; border: 0; cursor: zoom-in; }
 .order-grid dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; font-size: .92rem; }
+.order-grid dl > div { display: contents; }
 .order-grid dt { color: #6b5a41; }
 .order-grid dd { margin: 0; text-align: right; font-weight: 650; }
 .order-steps { grid-column: 1 / -1; font-size: .88rem; color: #6b5a41; }
@@ -111,7 +112,7 @@
 .card-btn:disabled { opacity: .5; cursor: default; }
 .card-btn > b, .card-btn > span { display: block; font-size: .84rem; line-height: 1.35; }
 .card-btn > b { margin-top: 5px; }
-.card-btn > .fc, .lot-card > .fc, .card-slip > .fc, .order-card > .fc { pointer-events: none; }
+.card-btn > .fc, .lot-card > .fc, .order-card > .fc { pointer-events: none; }
 .tools .panel { grid-template-columns: 1fr auto; align-items: center; background: #3a2b22; }
 .tools .panel > div { display: grid; gap: 3px; font-size: .92rem; }
 .tools .panel b { font-size: 1rem; }
