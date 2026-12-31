@@ -9,7 +9,7 @@ import { planJob } from '../finish.js';
 import { createRng } from '../rng.js';
 import { runJob } from '../foiling/run.js';
 import { resultView } from '../result.js';
-import { order } from './day.js';
+import { order } from './order.js';
 import { play as sound } from '../sound.js';
 
 export function nightView(g, ui) {

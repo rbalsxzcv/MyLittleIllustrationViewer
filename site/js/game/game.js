@@ -12,7 +12,7 @@ import { play as sound } from './sound.js';
 import { backdrop } from './scenery.js';
 import { sceneView } from './screens/scene.js';
 import { morningView } from './screens/morning.js';
-import { dayView } from './screens/day.js';
+import { counterView } from './screens/counter.js';
 import { eveningView } from './screens/evening.js';
 import { nightView } from './screens/night.js';
 import { settleView } from './screens/settle.js';
@@ -20,7 +20,7 @@ import { battleView } from './screens/battle.js';
 import { endingView } from './screens/ending.js';
 import { openBook, openDeck } from './screens/book.js';
 
-const VIEWS = { morning: morningView, day: dayView, evening: eveningView, night: nightView, settle: settleView };
+const VIEWS = { morning: morningView, day: counterView, evening: eveningView, night: nightView, settle: settleView };
 
 export function startGame(g, { show, save, onExit, test = false, onScene = null }) {
   const { s, d } = g;

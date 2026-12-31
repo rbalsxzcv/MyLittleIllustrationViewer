@@ -7,6 +7,9 @@
   }
  },
  "rent": 6000,
+ "goodTypes": {
+  "pack": "카드팩"
+ },
  "goods": [
   {
    "key": "street",
