@@ -26,94 +26,95 @@
       "id": "loan_shark",
       "name": "마 부장",
       "images": {
-        "normal": "img/game/scenes/loan_shark-normal.webp?v=1f5c51919e",
-        "smile": "img/game/scenes/loan_shark-smile.webp?v=1f5c51919e"
+        "normal": "img/game/scenes/loan_shark-normal.webp?v=946a3e3836",
+        "smile": "img/game/scenes/loan_shark-smile.webp?v=946a3e3836",
+        "angry": "img/game/scenes/loan_shark-angry.webp?v=946a3e3836"
       }
     },
     {
       "id": "regular",
       "name": "단골 오복",
       "images": {
-        "normal": "img/game/scenes/regular-normal.webp?v=249f9b4234"
+        "normal": "img/game/scenes/regular-normal.webp?v=ed8f8e4f6a"
       }
     },
     {
       "id": "client",
       "name": "모자 쓴 손님",
       "images": {
-        "normal": "img/game/scenes/client-normal.webp?v=e728c39c50",
-        "smile": "img/game/scenes/client-smile.webp?v=7dce5537c4",
-        "angry": "img/game/scenes/client-angry.webp?v=b422f82b2a"
+        "normal": "img/game/scenes/client-normal.webp?v=dfddb9aac2",
+        "smile": "img/game/scenes/client-smile.webp?v=dfddb9aac2",
+        "angry": "img/game/scenes/client-angry.webp?v=dfddb9aac2"
       }
     },
     {
       "id": "inspector",
       "name": "감별관 서린",
       "images": {
-        "normal": "img/game/scenes/inspector-normal.webp?v=6520b04b3a"
+        "normal": "img/game/scenes/inspector-normal.webp?v=0ae78896b8"
       }
     },
     {
       "id": "rival",
       "name": "옆 동네 사장",
       "images": {
-        "normal": "img/game/scenes/rival-normal.webp?v=e17d8a06f7"
+        "normal": "img/game/scenes/rival-normal.webp?v=9391c7a646"
       }
     },
     {
       "id": "me",
       "name": "나",
       "images": {
-        "normal": "img/game/scenes/me-normal.webp?v=90088ab6ad"
+        "normal": "img/game/scenes/me-normal.webp?v=2576ecee0b"
       }
     },
     {
       "id": "customer_1",
       "name": "히마와리",
       "images": {
-        "normal": "img/game/scenes/customer_1-normal.webp?v=7b83bbc680"
+        "normal": "img/game/scenes/customer_1-normal.webp?v=4308d8d83d"
       }
     },
     {
       "id": "customer_2",
       "name": "손님 2",
       "images": {
-        "normal": "img/game/scenes/customer_2-normal.webp?v=0fa04be3cf"
+        "normal": "img/game/scenes/customer_2-normal.webp?v=3e9a036713"
       }
     },
     {
       "id": "customer_3",
       "name": "프렐라티",
       "images": {
-        "normal": "img/game/scenes/customer_3-normal.webp?v=6e619c46d9"
+        "normal": "img/game/scenes/customer_3-normal.webp?v=9a2aa3a8dd"
       }
     },
     {
       "id": "customer_4",
       "name": "하나미",
       "images": {
-        "normal": "img/game/scenes/customer_4-normal.webp?v=02299fe868"
+        "normal": "img/game/scenes/customer_4-normal.webp?v=d042435d88"
       }
     },
     {
       "id": "customer_5",
       "name": "마코토",
       "images": {
-        "normal": "img/game/scenes/customer_5-normal.webp?v=24984b241f"
+        "normal": "img/game/scenes/customer_5-normal.webp?v=5343bdd035"
       }
     },
     {
       "id": "customer_6",
       "name": "손님 6",
       "images": {
-        "normal": "img/game/scenes/customer_6-normal.webp?v=294db3b318"
+        "normal": "img/game/scenes/customer_6-normal.webp?v=2434c2cfb1"
       }
     },
     {
       "id": "customer_spy",
       "name": "사나에",
       "images": {
-        "normal": "img/game/scenes/customer_spy-normal.webp?v=f7769d1e00"
+        "normal": "img/game/scenes/customer_spy-normal.webp?v=fe1262df4d"
       }
     },
     {
@@ -124,7 +125,7 @@
   "icons": [
     {
       "id": "choice_accept",
-      "image": "img/game/scenes/choice_accept.webp?v=cf5a74ad29"
+      "image": "img/game/scenes/choice_accept.webp?v=29b1596924"
     },
     {
       "id": "choice_decline",
@@ -135,12 +136,24 @@
       "image": "img/game/scenes/choice_pay.webp?v=ec61ffd09e"
     },
     {
+      "id": "choice_talk",
+      "image": "img/game/scenes/choice_talk.webp?v=340dee3a60"
+    },
+    {
       "id": "choice_close",
       "image": "img/game/scenes/choice_close.webp?v=ea00148784"
     },
     {
       "id": "type_pack",
       "image": "img/game/scenes/type_pack.webp?v=c2e10d41d2"
+    },
+    {
+      "id": "good_street",
+      "image": "img/game/scenes/good_street.webp?v=0adf5afd2c"
+    },
+    {
+      "id": "good_night",
+      "image": "img/game/scenes/good_night.webp?v=1e82102f30"
     }
   ]
 }
